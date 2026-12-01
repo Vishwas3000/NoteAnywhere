@@ -1129,3 +1129,17 @@ Made by the subagent that wrote the extension:
 - **Checked:** `editor/test.js` 74 (6 new). The Mac page (`app/editor.html`, the main window's options) in Playwright's
   Chromium and WebKit: real ⌘⇧↑/↓ presses and handle drags, 16/16 (13 fail on the old bundle).
 - **Status:** Done.
+
+## D88 — Send Feedback beside the sidebar toggle (2026-12-01)
+
+- **Asked:** "add a suggestion feature here" (the main window's corner by the sidebar toggle), "so while using the app,
+  if you find any bug or need any feature they can mail me here."
+- **Decision:** a Send Feedback button (`exclamationmark.bubble`) in the main window's toolbar, placed `.navigation`:
+  right beside the sidebar toggle while the sidebar is hidden, and at the note pane's leading edge, across the divider
+  from the toggle, while it shows. It opens the existing Send Feedback window (D72): Problem or Suggestion and an
+  optional reply address, emailed to the developer through noteanywhere.app/api/feedback; a failed send keeps the text
+  and offers Mail. The Help menu and the menu bar item still open it too. Declared over the sidebar instead, the
+  button went away whenever the sidebar was hidden.
+- **Checked:** the main window rendered off-screen (as in D84) in Dark and Light, with the sidebar shown and hidden:
+  the button sits beside the toggle in all four. `swift test`: 70 pass.
+- **Status:** Done.

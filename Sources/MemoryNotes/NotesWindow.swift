@@ -83,6 +83,11 @@ struct NotesWindow: View {
             .frame(minWidth: 0, maxWidth: .infinity, maxHeight: .infinity)
         }
         .toolbar {
+            // Beside the sidebar's toggle, shown or hidden, so a problem or an idea is one click away (also in the Help menu).
+            ToolbarItem(placement: .navigation) {
+                Button { openWindow(id: "feedback") } label: { Label("Send Feedback", systemImage: "exclamationmark.bubble") }
+                    .help("Send Feedback: report a problem or suggest a feature")
+            }
             ToolbarItem(placement: .principal) {
                 Picker("View", selection: Binding(get: { mode }, set: switchTo)) {
                     ForEach(WindowMode.allCases, id: \.self) { Text($0.rawValue) }
@@ -177,7 +182,7 @@ struct NotesWindow: View {
             }
         }
         .hardScrollEdges()
-        .bottomBar {  // Apple Notes' corner. The version is in About, Feedback in the Help menu (D84)
+        .bottomBar {  // Apple Notes' corner. The version is in About, Feedback in the toolbar and the Help menu (D84)
             HStack {
                 Button { promptFolder(moving: nil) } label: { Label("New Folder", systemImage: "plus.circle") }
                     .buttonStyle(.borderless)
