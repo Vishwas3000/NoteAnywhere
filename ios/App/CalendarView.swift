@@ -4,7 +4,10 @@ import SwiftUI
 /// daily snapshots, like the Mac's calendar. On the phone the month shows small icons per day, the week is an agenda,
 /// and a day lists its notes.
 struct CalendarView: View {
-    enum Mode: String, CaseIterable { case day = "Day", week = "Week", month = "Month" }
+    enum Mode: String, CaseIterable {
+        case day = "Day", week = "Week", month = "Month"
+        var title: String { self == .day ? String(localized: "Day") : self == .week ? String(localized: "Week") : String(localized: "Month") }
+    }
 
     @ObservedObject private var model = NotesModel.shared
     @AppStorage("calendarMode") private var mode = Mode.month
@@ -26,7 +29,7 @@ struct CalendarView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 Picker("View", selection: $mode) {
-                    ForEach(Mode.allCases, id: \.self) { Text($0.rawValue) }
+                    ForEach(Mode.allCases, id: \.self) { Text($0.title) }
                 }
                 .pickerStyle(.segmented)
                 .padding(.horizontal)
@@ -47,9 +50,9 @@ struct CalendarView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { filterMenu }
                 ToolbarItemGroup(placement: .topBarTrailing) {
-                    Button { step(-1) } label: { Label("Previous \(mode.rawValue)", systemImage: "chevron.left") }
+                    Button { step(-1) } label: { Label(mode == .day ? "Previous Day" : mode == .week ? "Previous Week" : "Previous Month", systemImage: "chevron.left") }
                     Button("Today") { date = Date() }
-                    Button { step(1) } label: { Label("Next \(mode.rawValue)", systemImage: "chevron.right") }
+                    Button { step(1) } label: { Label(mode == .day ? "Next Day" : mode == .week ? "Next Week" : "Next Month", systemImage: "chevron.right") }
                 }
             }
             .navigationDestination(for: String.self) { NoteDetailView(noteID: $0) }
@@ -203,7 +206,7 @@ struct CalendarView: View {
                         .foregroundStyle(item.done ? Color.notesAccent : .secondary)
                 }
                 .buttonStyle(.borderless)  // only the circle ticks; the row's link stays separate
-                .accessibilityLabel(item.done ? "Done" : "Not done")
+                .accessibilityLabel(item.done ? "Completed" : "Not completed")
                 .accessibilityHint("Ticks the task in its note")
             } else {
                 Image(systemName: "calendar").font(.title3)
@@ -264,7 +267,8 @@ struct CalendarView: View {
         var seen = Set<String>()
         return model.snapshots.reversed().compactMap { s -> (key: String, title: String)? in
             guard seen.insert(sourceKey(s.note)).inserted else { return nil }
-            return (sourceKey(s.note), !s.note.hasSource ? "Notes Without a Source" : (s.note.kind == .app ? "App · " : "Site · ") + s.note.place)
+            return (sourceKey(s.note), !s.note.hasSource ? String(localized: "Notes Without a Source")
+                    : s.note.kind == .app ? String(localized: "App · \(s.note.place)") : String(localized: "Site · \(s.note.place)"))
         }
         .sorted { $0.title < $1.title }
     }

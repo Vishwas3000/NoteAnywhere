@@ -1,7 +1,19 @@
 import SwiftUI
 
 extension NoteColor {
-    var title: String { rawValue.capitalized }
+    var title: String {
+        switch self {
+        case .grey: String(localized: "Grey")
+        case .blue: String(localized: "Blue")
+        case .red: String(localized: "Red")
+        case .yellow: String(localized: "Yellow")
+        case .green: String(localized: "Green")
+        case .pink: String(localized: "Pink")
+        case .purple: String(localized: "Purple")
+        case .cyan: String(localized: "Cyan")
+        case .orange: String(localized: "Orange")
+        }
+    }
     var swatch: Color {
         switch self {
         case .grey: .gray

@@ -4,7 +4,10 @@ import SwiftUI
 /// What's planned and what was edited when: month / week / day views over the notes' dated lines (tasks first)
 /// and their daily snapshots.
 struct CalendarView: View {
-    enum Mode: String, CaseIterable { case day = "Day", week = "Week", month = "Month" }
+    enum Mode: String, CaseIterable {
+        case day = "Day", week = "Week", month = "Month"
+        var title: String { self == .day ? String(localized: "Day") : self == .week ? String(localized: "Week") : String(localized: "Month") }
+    }
 
     @ObservedObject private var model = NotesModel.shared
     @State private var mode = Mode.month
@@ -44,18 +47,18 @@ struct CalendarView: View {
             // ⌘-arrows rather than bare arrows, so text fields keep their arrow keys.
             ToolbarItemGroup(placement: .navigation) {
                 Button { step(-1) } label: { Label("Previous", systemImage: "chevron.left") }
-                    .help("Previous \(mode.rawValue.lowercased()) (⌘←)")
+                    .help(mode == .day ? "Previous day (⌘←)" : mode == .week ? "Previous week (⌘←)" : "Previous month (⌘←)")  // whole phrases, for translating
                     .keyboardShortcut(.leftArrow, modifiers: .command)
                 Button("Today") { date = Date() }
                     .help("Go to today (⌘T)")
                     .keyboardShortcut("t", modifiers: .command)
                 Button { step(1) } label: { Label("Next", systemImage: "chevron.right") }
-                    .help("Next \(mode.rawValue.lowercased()) (⌘→)")
+                    .help(mode == .day ? "Next day (⌘→)" : mode == .week ? "Next week (⌘→)" : "Next month (⌘→)")
                     .keyboardShortcut(.rightArrow, modifiers: .command)
             }
             ToolbarItemGroup {
                 Picker("View", selection: $mode) {
-                    ForEach(Mode.allCases, id: \.self) { Text($0.rawValue) }
+                    ForEach(Mode.allCases, id: \.self) { Text($0.title) }
                 }
                 .pickerStyle(.segmented)
                 .help("Day, week or month")
@@ -295,7 +298,7 @@ struct CalendarView: View {
                     .foregroundStyle(item.done ? Color.notesAccent : color(item))
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(item.done ? "Done" : "Not done")
+            .accessibilityLabel(item.done ? "Completed" : "Not completed")
             .accessibilityHint("Ticks the task in its note")
         } else {
             Image(systemName: "calendar").foregroundStyle(color(item)).accessibilityHidden(true)
@@ -347,7 +350,7 @@ struct CalendarView: View {
         var seen = Set<String>()
         return model.snapshots.reversed().compactMap { s -> (key: String, title: String, note: Note)? in
             guard seen.insert(sourceKey(s.note)).inserted else { return nil }
-            return (sourceKey(s.note), s.note.hasSource ? s.note.source : "Notes Without a Source", s.note)
+            return (sourceKey(s.note), s.note.hasSource ? s.note.source : String(localized: "Notes Without a Source"), s.note)
         }
         .sorted { $0.title < $1.title }
     }

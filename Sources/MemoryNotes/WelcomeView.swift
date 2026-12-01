@@ -44,7 +44,7 @@ struct WelcomeView: View {
         }
     }
 
-    private func step(_ number: Int, _ title: String, _ detail: String, done: String? = nil,
+    private func step(_ number: Int, _ title: LocalizedStringKey, _ detail: LocalizedStringKey, done: LocalizedStringKey? = nil,
                       @ViewBuilder action: () -> some View) -> some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: done == nil ? "\(number).circle.fill" : "checkmark.circle.fill")

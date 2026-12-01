@@ -338,7 +338,7 @@ struct GraphView: View {
     }
 
     /// The toggle's line style doubles as the legend, so kinds differ by more than color.
-    private func edgeLabel(_ title: String, _ kind: Graph.Edge.Kind) -> some View {
+    private func edgeLabel(_ title: LocalizedStringKey, _ kind: Graph.Edge.Kind) -> some View {
         HStack(spacing: 6) {
             Path { $0.move(to: CGPoint(x: 0, y: 5)); $0.addLine(to: CGPoint(x: 18, y: 5)) }
                 .stroke(.secondary, style: Self.stroke(kind))

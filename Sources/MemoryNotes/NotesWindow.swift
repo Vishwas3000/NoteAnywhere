@@ -1,7 +1,16 @@
 import AppKit
 import SwiftUI
 
-enum WindowMode: String, CaseIterable { case notes = "Notes", calendar = "Calendar", graph = "Graph" }
+enum WindowMode: String, CaseIterable {
+    case notes = "Notes", calendar = "Calendar", graph = "Graph"
+    var title: String {
+        switch self {
+        case .notes: String(localized: "Notes")
+        case .calendar: String(localized: "Calendar")
+        case .graph: String(localized: "Graph")
+        }
+    }
+}
 
 /// What the menu commands can do in the focused notes window.
 struct WindowActions {
@@ -85,7 +94,7 @@ struct NotesWindow: View {
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Picker("View", selection: Binding(get: { mode }, set: switchTo)) {
-                    ForEach(WindowMode.allCases, id: \.self) { Text($0.rawValue) }
+                    ForEach(WindowMode.allCases, id: \.self) { Text($0.title) }
                 }
                 .pickerStyle(.segmented)
                 .fixedSize()
@@ -137,7 +146,7 @@ struct NotesWindow: View {
             if searching {
                 if !hits.isEmpty {
                     Section { ForEach(hits, id: \.note.id) { row($0.note) } } header: {
-                        sectionHeader(hits.count == 1 ? "1 Result" : "\(hits.count) Results")
+                        sectionHeader(Text(hits.count == 1 ? "1 Result" : "\(hits.count) Results"))
                     }
                 }
             } else {
@@ -145,10 +154,10 @@ struct NotesWindow: View {
                 let shown = visibleNotes
                 let pinned = shown.filter(\.pinned).sorted { $0.updatedAt > $1.updatedAt }
                 if !pinned.isEmpty {
-                    Section { ForEach(pinned) { row($0) } } header: { sectionHeader("Pinned") }
+                    Section { ForEach(pinned) { row($0) } } header: { sectionHeader(Text("Pinned")) }
                 }
                 ForEach(NoteDates.sections(shown.filter { !$0.pinned })) { section in
-                    Section { ForEach(section.notes) { row($0) } } header: { sectionHeader(section.title) }
+                    Section { ForEach(section.notes) { row($0) } } header: { sectionHeader(Text(section.title)) }
                 }
                 let tags = tagCounts
                 if !tags.isEmpty {
@@ -164,7 +173,7 @@ struct NotesWindow: View {
                             .buttonStyle(.plain)
                             .accessibilityHint("Shows the notes with this tag")
                         }
-                    } header: { sectionHeader("Tags") }
+                    } header: { sectionHeader(Text("Tags")) }
                 }
             }
         }
@@ -254,8 +263,8 @@ struct NotesWindow: View {
     }
 
     /// Bold, sentence-case headers like Notes, instead of the sidebar's small grey ones.
-    private func sectionHeader(_ title: String) -> some View {
-        Text(title).font(.headline).foregroundStyle(.primary).textCase(nil).padding(.top, 14).padding(.bottom, 2)
+    private func sectionHeader(_ title: Text) -> some View {
+        title.font(.headline).foregroundStyle(.primary).textCase(nil).padding(.top, 14).padding(.bottom, 2)
     }
 
     private func row(_ note: Note) -> some View {
@@ -318,7 +327,7 @@ struct NotesWindow: View {
     @ViewBuilder
     private var folderSection: some View {
         Section {
-            folderRow(nil, name: "All Notes", count: model.notes.count)
+            folderRow(nil, name: String(localized: "All Notes"), count: model.notes.count)
             starredRow
             ForEach(model.folders) { folder in
                 folderRow(folder, name: folder.name, count: model.notes.filter { $0.folderID == folder.id }.count)
@@ -330,7 +339,7 @@ struct NotesWindow: View {
                         }
                     }
             }
-        } header: { sectionHeader("Folders") }
+        } header: { sectionHeader(Text("Folders")) }
     }
 
     private var starredRow: some View {
@@ -618,7 +627,7 @@ struct NoteRow: View {
             }
             HStack(spacing: 4) {
                 if note.hasSource { NoteIcon(note: note, size: 12) }
-                (Text(date) + Text("  ") + Text(note.preview.isEmpty ? "No additional text" : note.preview).foregroundStyle(.secondary))
+                (Text(date) + Text("  ") + (note.preview.isEmpty ? Text("No additional text") : Text(note.preview)).foregroundStyle(.secondary))
                     .font(.subheadline)
                     .lineLimit(1)
             }

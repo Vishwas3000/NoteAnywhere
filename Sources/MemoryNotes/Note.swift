@@ -56,7 +56,7 @@ struct Folder: Identifiable, Hashable {
 
 extension Note {
     /// The first line without Markdown, like the title Apple Notes shows in its list.
-    var title: String { locked ? "Locked Note" : plainLines(1).first ?? "New Note" }
+    var title: String { locked ? String(localized: "Locked Note") : plainLines(1).first ?? String(localized: "New Note") }
     /// What follows the title, flattened to one line.
     var preview: String { locked ? "" : plainLines(5).dropFirst().joined(separator: " ") }
     var edited: Date { Date(timeIntervalSince1970: updatedAt / 1000) }
@@ -468,8 +468,8 @@ enum NoteStore {
     /// is what tells sync to push both.
     // shortcut: images are never deleted (like a deleted note's text); clean up unreferenced ones with "wipe on delete".
     static func saveImage(_ data: Data, type: String) throws -> String {
-        guard imageTypes.contains(type) else { throw ImageError(errorDescription: "Notes can't hold this kind of image (\(type)).") }
-        guard data.count <= maxImageBytes else { throw ImageError(errorDescription: "Images can be up to \(maxImageBytes >> 20) MB.") }
+        guard imageTypes.contains(type) else { throw ImageError(errorDescription: String(localized: "Notes can't hold this kind of image (\(type)).")) }
+        guard data.count <= maxImageBytes else { throw ImageError(errorDescription: String(localized: "Images can be up to \(maxImageBytes >> 20) MB.")) }
         let id = UUID().uuidString.lowercased()
         try FileManager.default.createDirectory(at: imagesDir, withIntermediateDirectories: true)
         try data.write(to: imagesDir.appendingPathComponent(id), options: .atomic)
@@ -615,7 +615,7 @@ enum NoteStore {
     static func saveRemoteImage(_ image: CloudImage, data: Data) throws {
         try validate(image.id)
         guard imageTypes.contains(image.type), data.count <= maxImageBytes else {
-            throw ImageError(errorDescription: "A synced image isn't one notes can hold (\(image.type), \(data.count) bytes).")
+            throw ImageError(errorDescription: String(localized: "A synced image isn't one notes can hold (\(image.type), \(data.count) bytes)."))
         }
         try FileManager.default.createDirectory(at: imagesDir, withIntermediateDirectories: true)
         try data.write(to: imagesDir.appendingPathComponent(image.id), options: .atomic)

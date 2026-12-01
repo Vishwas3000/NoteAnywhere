@@ -13,7 +13,10 @@ struct FeedbackView: View {
     static let about = "NoteAnywhere \(appVersion), macOS \(ProcessInfo.processInfo.operatingSystemVersionString)"
     #endif
 
-    enum Kind: String, CaseIterable { case problem = "Problem", idea = "Suggestion" }
+    enum Kind: String, CaseIterable {
+        case problem = "Problem", idea = "Suggestion"  // the raw value names it in the email to the developer
+        var title: String { self == .problem ? String(localized: "Problem") : String(localized: "Suggestion") }
+    }
     private enum Status: Equatable { case editing, sending, sent, failed(String) }
 
     @State private var kind = Kind.problem
@@ -50,7 +53,7 @@ struct FeedbackView: View {
     private var form: some View {
         VStack(alignment: .leading, spacing: 12) {
             Picker("Kind", selection: $kind) {
-                ForEach(Kind.allCases, id: \.self) { Text($0.rawValue) }
+                ForEach(Kind.allCases, id: \.self) { Text($0.title) }
             }
             .pickerStyle(.segmented)
             .labelsHidden()
@@ -126,10 +129,10 @@ struct FeedbackView: View {
             if code == 200 { status = .sent; return }
             let reason = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["error"] as? String
             NSLog("MemoryNotes: feedback failed with HTTP \(code): \(reason ?? "no reason")")
-            status = .failed(reason ?? "The feedback server answered \(code). Try again, or email instead.")
+            status = .failed(reason ?? String(localized: "The feedback server answered \(code). Try again, or email instead."))
         } catch {
             NSLog("MemoryNotes: feedback failed: \(error)")
-            status = .failed("Couldn't reach noteanywhere.app: \(error.localizedDescription)")
+            status = .failed(String(localized: "Couldn't reach noteanywhere.app: \(error.localizedDescription)"))
         }
     }
 }

@@ -121,7 +121,7 @@ private struct EditorWebView: UIViewRepresentable {
                 call("load", parent.markdown, parent.options)
                 if parent.markdown.isEmpty { call("focus") }  // a new note: the cursor is ready (the keyboard waits for a tap)
                 // The shared ✨ menu says "on this Mac".
-                let footer = "Apple Intelligence · on this \(UIDevice.current.model)"
+                let footer = String(localized: "Apple Intelligence · on this \(UIDevice.current.model)")
                 web?.evaluateJavaScript("document.querySelectorAll('.mn-ai-footer').forEach(e => e.textContent = \(EditorWebView.quoted(footer)))")
             case "change":
                 guard let markdown = body["markdown"] as? String else { return }
@@ -132,7 +132,7 @@ private struct EditorWebView: UIViewRepresentable {
                 let action = (body["action"] as? String).flatMap(Assistant.Action.init(rawValue:))
                 Task { @MainActor in
                     do {
-                        guard let action else { throw Assistant.Failure(errorDescription: "Unknown action.") }
+                        guard let action else { throw Assistant.Failure(errorDescription: String(localized: "Unknown action.")) }
                         call("aiDone", id, try await Assistant.run(action, on: text), NSNull())
                     } catch {
                         call("aiDone", id, NSNull(), error.localizedDescription)
@@ -142,7 +142,7 @@ private struct EditorWebView: UIViewRepresentable {
                 guard let id = body["id"] as? Int else { return }
                 do {
                     guard let data = (body["data"] as? String).flatMap({ Data(base64Encoded: $0) }) else {
-                        throw NoteStore.ImageError(errorDescription: "The image data was unreadable.")
+                        throw NoteStore.ImageError(errorDescription: String(localized: "The image data was unreadable."))
                     }
                     call("reply", id, NoteStore.imageScheme + ":" + (try NoteStore.saveImage(data, type: body["mime"] as? String ?? "")), NSNull())
                 } catch {
@@ -152,7 +152,7 @@ private struct EditorWebView: UIViewRepresentable {
                 guard let id = body["id"] as? Int, let address = body["url"] as? String else { return }
                 Task { @MainActor in
                     do {
-                        guard let url = URL(string: address) else { throw LinkPreview.Failure(errorDescription: "That isn't a web address.") }
+                        guard let url = URL(string: address) else { throw LinkPreview.Failure(errorDescription: String(localized: "That isn't a web address.")) }
                         let page = try await LinkPreview.fetch(url)
                         call("reply", id, ["title": page.title, "description": page.description, "icon": page.icon, "image": page.image], NSNull())
                     } catch {
@@ -178,8 +178,8 @@ private struct EditorWebView: UIViewRepresentable {
             case "notePreview":
                 // Lowercased here and in openNote: note:// links written before D76 hold uppercase ids.
                 guard let id = body["id"] as? Int, let noteID = (body["note"] as? String)?.lowercased() else { return }
-                guard let note = NotesModel.shared.note(noteID) else { return call("reply", id, NSNull(), "This note was deleted.") }
-                call("reply", id, ["title": note.title, "preview": note.locked ? "Unlock it to read it." : String(note.preview.prefix(320))], NSNull())
+                guard let note = NotesModel.shared.note(noteID) else { return call("reply", id, NSNull(), String(localized: "This note was deleted.")) }
+                call("reply", id, ["title": note.title, "preview": note.locked ? String(localized: "Unlock it to read it.") : String(note.preview.prefix(320))], NSNull())
             case "date":  // ⌘-click, so only with a hardware keyboard on the phone
                 if let day = body["day"] as? String { NotesModel.shared.calendarRequest = day }
             case "tag":

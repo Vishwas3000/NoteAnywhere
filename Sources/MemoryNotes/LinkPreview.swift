@@ -14,7 +14,7 @@ enum LinkPreview {
 
     static func fetch(_ url: URL) async throws -> Page {
         guard ["http", "https"].contains(url.scheme?.lowercased()), url.host?.isEmpty == false else {
-            throw Failure(errorDescription: "Only web addresses (http or https) have previews.")
+            throw Failure(errorDescription: String(localized: "Only web addresses (http or https) have previews."))
         }
         let (data, final) = try await download(url, upTo: 2 << 20)
         let html = data.prefix(2 << 20)
@@ -88,7 +88,7 @@ enum LinkPreview {
         guard let url = URL(string: address), ["http", "https", "data"].contains(url.scheme?.lowercased()) else { return "" }
         do {
             let (data, _) = try await download(url, upTo: 5 << 20)
-            guard data.count <= 5 << 20 else { throw Failure(errorDescription: "Pictures can be up to 5 MB.") }
+            guard data.count <= 5 << 20 else { throw Failure(errorDescription: String(localized: "Pictures can be up to 5 MB.")) }
             let picture = try picture(data)
             return NoteStore.imageScheme + ":" + (try NoteStore.saveImage(picture.data, type: picture.type))
         } catch {
@@ -101,16 +101,16 @@ enum LinkPreview {
     /// they already are one, otherwise (ICO, BMP, …) the largest frame as PNG.
     static func picture(_ data: Data) throws -> (data: Data, type: String) {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil), let uti = CGImageSourceGetType(source),
-              CGImageSourceGetCount(source) > 0 else { throw Failure(errorDescription: "Not a picture (or an SVG).") }
+              CGImageSourceGetCount(source) > 0 else { throw Failure(errorDescription: String(localized: "Not a picture (or an SVG).")) }
         if let type = UTType(uti as String)?.preferredMIMEType, NoteStore.imageTypes.contains(type) { return (data, type) }
         let frames = (0..<CGImageSourceGetCount(source)).compactMap { CGImageSourceCreateImageAtIndex(source, $0, nil) }
         let png = NSMutableData()
         guard let frame = frames.max(by: { $0.width < $1.width }),
               let out = CGImageDestinationCreateWithData(png, UTType.png.identifier as CFString, 1, nil) else {
-            throw Failure(errorDescription: "The picture couldn't be read.")
+            throw Failure(errorDescription: String(localized: "The picture couldn't be read."))
         }
         CGImageDestinationAddImage(out, frame, nil)
-        guard CGImageDestinationFinalize(out) else { throw Failure(errorDescription: "The picture couldn't be converted.") }
+        guard CGImageDestinationFinalize(out) else { throw Failure(errorDescription: String(localized: "The picture couldn't be converted.")) }
         return (png as Data, "image/png")
     }
 
@@ -118,7 +118,7 @@ enum LinkPreview {
     private static func download(_ url: URL, upTo limit: Int) async throws -> (Data, URL) {
         let (bytes, response) = try await URLSession.shared.bytes(for: URLRequest(url: url, timeoutInterval: 10))
         if let status = (response as? HTTPURLResponse)?.statusCode, !(200..<300).contains(status) {
-            throw Failure(errorDescription: "\(url.host ?? "The site") answered \(status).")
+            throw Failure(errorDescription: String(localized: "\(url.host ?? String(localized: "The site")) answered \(status)."))
         }
         var data = Data()
         for try await byte in bytes {

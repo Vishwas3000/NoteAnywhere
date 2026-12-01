@@ -1129,3 +1129,30 @@ Made by the subagent that wrote the extension:
 - **Checked:** `editor/test.js` 74 (6 new). The Mac page (`app/editor.html`, the main window's options) in Playwright's
   Chromium and WebKit: real ⌘⇧↑/↓ presses and handle drags, 16/16 (13 fail on the old bundle).
 - **Status:** Done.
+
+## D90 — The Mac and iPhone apps in seven more languages (2026-12-01)
+
+- **Asked:** "the app should support multi language support. think about this use any native support we have." Chosen
+  when asked: Spanish, French, German, Portuguese (Brazil), Japanese, Chinese (Simplified) and Korean.
+- **Decision:** Apple's own system. One String Catalog, `app/Localizable.xcstrings`, serves the Mac app, the iPhone
+  app and its Share and Safari extensions, keyed by the English text. The apps follow the system language, or the
+  per-app language in System Settings or Settings. `scripts/sync_strings.sh` fills the catalog from what the compiler
+  finds in both apps (`EMIT_STRINGS` in Package.swift for the Mac, `SWIFT_EMIT_LOC_STRINGS` for iOS), so new UI text
+  is listed for translating; `make_app.sh` compiles the catalog into the Mac app (`xcstringstool compile`) and Xcode
+  builds it into the iPhone app. About 110 texts the apps showed from a plain String (errors, date sections, colour,
+  mode and kind names, welcome steps, shortcuts, sync and search labels) now go through `String(localized:)` or a
+  `LocalizedStringKey`, since only those are extracted and looked up. Labels built from a word ("Previous %@" with
+  the mode) became whole phrases, which each language can inflect; a finished task's VoiceOver state is "Completed",
+  apart from the Done button. Not translated: the prompts for Apple's on-device model, the MCP server's tool texts
+  (both read by models), and what Send Feedback attaches for the developer.
+- **Translations:** written by Claude, one agent per language working from a shared glossary (Apple's own words for
+  Settings, Quick Look, Pinned and so on), and all marked "Needs Review" in the catalog: a native speaker should
+  check each language before a release.
+- **Checked:** `LocalizationTests`: every language in `CFBundleLocalizations` has every string, with its English
+  key's format specifiers. The main window, Send Feedback, Welcome and Sync settings rendered off-screen in German and
+  Japanese (Bundle.main pointed at the compiled catalog): translated and nothing cut off, after shortening German's
+  search prompt. The iPhone app and both extensions build with all seven `.lproj` folders. `swift test`: 71 pass.
+- **Not checked:** the iPhone app's screens in another language; Spanish, French, Portuguese, Chinese and Korean
+  on screen.
+- **Next:** the shared editor and the browser extension, then the Android app.
+- **Status:** Done for the Mac and iPhone apps; translations need review.

@@ -82,8 +82,8 @@ struct NoteInspector: View {
     /// What Return will do with what's typed, when that isn't obvious.
     private var hint: String? {
         guard !typed.trimmingCharacters(in: .whitespaces).isEmpty else { return nil }
-        guard let name = Note.tagName(typed) else { return "A tag needs a letter." }
-        return model.notes.contains { $0.tags.contains(name) } ? nil : "Return adds the new tag #\(name)."
+        guard let name = Note.tagName(typed) else { return String(localized: "A tag needs a letter.") }
+        return model.notes.contains { $0.tags.contains(name) } ? nil : String(localized: "Return adds the new tag #\(name).")
     }
 
     /// The note's current text (it may have changed since this view was drawn).

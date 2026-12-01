@@ -25,8 +25,8 @@ struct SettingsView: View {
                 Section("Notes") { DateFormatPicker() }
 
                 Section {
-                    LabeledContent("Search Model", value: SearchIndex.hasModel ? "Downloaded" : "Not Yet Downloaded")
-                    LabeledContent("Apple Intelligence", value: Assistant.unavailableReason == nil ? "Ready" : "Not Available")
+                    LabeledContent("Search Model", value: SearchIndex.hasModel ? String(localized: "Downloaded") : String(localized: "Not Yet Downloaded"))
+                    LabeledContent("Apple Intelligence", value: Assistant.unavailableReason == nil ? String(localized: "Ready") : String(localized: "Not Available"))
                 } header: {
                     Text("On This iPhone")
                 } footer: {
@@ -62,8 +62,8 @@ struct SettingsView: View {
 
     private var syncStatus: String {
         switch sync.mode {
-        case .off, .icloud: "Off"
-        case .cloud: sync.email == nil ? "Not Signed In" : "On"
+        case .off, .icloud: String(localized: "Off")
+        case .cloud: sync.email == nil ? String(localized: "Not Signed In") : String(localized: "On")
         }
     }
 }

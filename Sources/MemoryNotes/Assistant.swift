@@ -23,24 +23,24 @@ enum Assistant {
     struct Failure: LocalizedError { let errorDescription: String? }
 
     #if os(iOS)
-    private static let (device, os, settings) = ("iPhone", "iOS", "Settings")
+    private static let (device, os, settings) = ("iPhone", "iOS", String(localized: "Settings"))
     #else
-    private static let (device, os, settings) = ("Mac", "macOS", "System Settings")
+    private static let (device, os, settings) = ("Mac", "macOS", String(localized: "System Settings"))
     #endif
 
     /// Why the model can't run, or nil when it can.
     static var unavailableReason: String? {
         #if canImport(FoundationModels)
-        guard #available(macOS 26, iOS 26, *) else { return "Apple Intelligence needs \(os) 26 or later." }
+        guard #available(macOS 26, iOS 26, *) else { return String(localized: "Apple Intelligence needs \(os) 26 or later.") }
         switch SystemLanguageModel.default.availability {
         case .available: return nil
-        case .unavailable(.appleIntelligenceNotEnabled): return "Turn on Apple Intelligence in \(settings) to use this."
-        case .unavailable(.modelNotReady): return "Apple Intelligence is still getting ready. Try again in a few minutes."
-        case .unavailable(.deviceNotEligible): return "This \(device) doesn't support Apple Intelligence."
-        case .unavailable: return "Apple Intelligence isn't available right now."
+        case .unavailable(.appleIntelligenceNotEnabled): return String(localized: "Turn on Apple Intelligence in \(settings) to use this.")
+        case .unavailable(.modelNotReady): return String(localized: "Apple Intelligence is still getting ready. Try again in a few minutes.")
+        case .unavailable(.deviceNotEligible): return String(localized: "This \(device) doesn't support Apple Intelligence.")
+        case .unavailable: return String(localized: "Apple Intelligence isn't available right now.")
         }
         #else
-        return "This build doesn't include Apple Intelligence."
+        return String(localized: "This build doesn't include Apple Intelligence.")
         #endif
     }
 
@@ -48,7 +48,7 @@ enum Assistant {
     static func run(_ action: Action, on markdown: String) async throws -> String {
         if let reason = unavailableReason { throw Failure(errorDescription: reason) }
         guard !markdown.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            throw Failure(errorDescription: "Write something first.")
+            throw Failure(errorDescription: String(localized: "Write something first."))
         }
         #if canImport(FoundationModels)
         guard #available(macOS 26, iOS 26, *) else { throw Failure(errorDescription: unavailableReason) }
@@ -62,9 +62,9 @@ enum Assistant {
             return clean(reply)
         } catch let error as LanguageModelSession.GenerationError {
             switch error {
-            case .exceededContextWindowSize: throw Failure(errorDescription: "This note is too long for the on-device model. Select a part of it and try again.")
-            case .guardrailViolation: throw Failure(errorDescription: "Apple Intelligence declined to rewrite this text.")
-            default: throw Failure(errorDescription: "Apple Intelligence couldn't finish: \(error.localizedDescription)")
+            case .exceededContextWindowSize: throw Failure(errorDescription: String(localized: "This note is too long for the on-device model. Select a part of it and try again."))
+            case .guardrailViolation: throw Failure(errorDescription: String(localized: "Apple Intelligence declined to rewrite this text."))
+            default: throw Failure(errorDescription: String(localized: "Apple Intelligence couldn't finish: \(error.localizedDescription)"))
             }
         }
         #else

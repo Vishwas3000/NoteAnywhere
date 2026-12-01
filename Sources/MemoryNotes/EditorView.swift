@@ -154,7 +154,7 @@ private struct EditorWebView: NSViewRepresentable {
                 let action = (body["action"] as? String).flatMap(Assistant.Action.init(rawValue:))
                 Task { @MainActor in
                     do {
-                        guard let action else { throw Assistant.Failure(errorDescription: "Unknown action.") }
+                        guard let action else { throw Assistant.Failure(errorDescription: String(localized: "Unknown action.")) }
                         call("reply", id, try await Assistant.run(action, on: text), NSNull())
                     } catch {
                         call("reply", id, NSNull(), error.localizedDescription)
@@ -167,7 +167,7 @@ private struct EditorWebView: NSViewRepresentable {
                 guard let id = body["id"] as? Int else { return }
                 do {
                     guard let data = (body["data"] as? String).flatMap({ Data(base64Encoded: $0) }) else {
-                        throw NoteStore.ImageError(errorDescription: "The image data was unreadable.")
+                        throw NoteStore.ImageError(errorDescription: String(localized: "The image data was unreadable."))
                     }
                     call("reply", id, NoteStore.imageScheme + ":" + (try NoteStore.saveImage(data, type: body["mime"] as? String ?? "")), NSNull())
                 } catch {
@@ -177,7 +177,7 @@ private struct EditorWebView: NSViewRepresentable {
                 guard let id = body["id"] as? Int, let address = body["url"] as? String else { return }
                 Task { @MainActor in
                     do {
-                        guard let url = URL(string: address) else { throw LinkPreview.Failure(errorDescription: "That isn't a web address.") }
+                        guard let url = URL(string: address) else { throw LinkPreview.Failure(errorDescription: String(localized: "That isn't a web address.")) }
                         let page = try await LinkPreview.fetch(url)
                         call("reply", id, ["title": page.title, "description": page.description, "icon": page.icon, "image": page.image], NSNull())
                     } catch {
@@ -203,9 +203,9 @@ private struct EditorWebView: NSViewRepresentable {
                 // Lowercased here and in openNote: note:// links written before D76 hold uppercase ids.
                 guard let id = body["id"] as? Int, let noteID = (body["note"] as? String)?.lowercased() else { return }
                 guard let note = NotesModel.shared.notes.first(where: { $0.id == noteID }) else {
-                    return call("reply", id, NSNull(), "This note was deleted.")
+                    return call("reply", id, NSNull(), String(localized: "This note was deleted."))
                 }
-                let preview = note.locked ? "Unlock it to read it." : String(note.preview.prefix(320))
+                let preview = note.locked ? String(localized: "Unlock it to read it.") : String(note.preview.prefix(320))
                 call("reply", id, ["title": note.title, "preview": preview], NSNull())
             case "height":
                 if let value = body["value"] as? Double { parent.onHeight(value) }
