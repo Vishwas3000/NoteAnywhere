@@ -47,13 +47,13 @@ struct CalendarView: View {
             // ⌘-arrows rather than bare arrows, so text fields keep their arrow keys.
             ToolbarItemGroup(placement: .navigation) {
                 Button { step(-1) } label: { Label("Previous", systemImage: "chevron.left") }
-                    .help("Previous \(mode.rawValue.lowercased()) (⌘←)")
+                    .help(mode == .day ? "Previous day (⌘←)" : mode == .week ? "Previous week (⌘←)" : "Previous month (⌘←)")  // whole phrases, for translating
                     .keyboardShortcut(.leftArrow, modifiers: .command)
                 Button("Today") { date = Date() }
                     .help("Go to today (⌘T)")
                     .keyboardShortcut("t", modifiers: .command)
                 Button { step(1) } label: { Label("Next", systemImage: "chevron.right") }
-                    .help("Next \(mode.rawValue.lowercased()) (⌘→)")
+                    .help(mode == .day ? "Next day (⌘→)" : mode == .week ? "Next week (⌘→)" : "Next month (⌘→)")
                     .keyboardShortcut(.rightArrow, modifiers: .command)
             }
             ToolbarItemGroup {
@@ -298,7 +298,7 @@ struct CalendarView: View {
                     .foregroundStyle(item.done ? Color.notesAccent : color(item))
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(item.done ? "Done" : "Not done")
+            .accessibilityLabel(item.done ? "Completed" : "Not completed")
             .accessibilityHint("Ticks the task in its note")
         } else {
             Image(systemName: "calendar").foregroundStyle(color(item)).accessibilityHidden(true)

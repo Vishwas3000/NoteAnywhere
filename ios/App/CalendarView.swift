@@ -50,9 +50,9 @@ struct CalendarView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { filterMenu }
                 ToolbarItemGroup(placement: .topBarTrailing) {
-                    Button { step(-1) } label: { Label("Previous \(mode.rawValue)", systemImage: "chevron.left") }
+                    Button { step(-1) } label: { Label(mode == .day ? "Previous Day" : mode == .week ? "Previous Week" : "Previous Month", systemImage: "chevron.left") }
                     Button("Today") { date = Date() }
-                    Button { step(1) } label: { Label("Next \(mode.rawValue)", systemImage: "chevron.right") }
+                    Button { step(1) } label: { Label(mode == .day ? "Next Day" : mode == .week ? "Next Week" : "Next Month", systemImage: "chevron.right") }
                 }
             }
             .navigationDestination(for: String.self) { NoteDetailView(noteID: $0) }
@@ -206,7 +206,7 @@ struct CalendarView: View {
                         .foregroundStyle(item.done ? Color.notesAccent : .secondary)
                 }
                 .buttonStyle(.borderless)  // only the circle ticks; the row's link stays separate
-                .accessibilityLabel(item.done ? "Done" : "Not done")
+                .accessibilityLabel(item.done ? "Completed" : "Not completed")
                 .accessibilityHint("Ticks the task in its note")
             } else {
                 Image(systemName: "calendar").font(.title3)
