@@ -1,0 +1,1251 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "  " : {
+
+    },
+    "#" : {
+
+    },
+    "%@  ·  %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@  ·  %2$@"
+          }
+        }
+      }
+    },
+    "%@ Search all notes" : {
+
+    },
+    "%@ answered %lld." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ answered %2$lld."
+          }
+        }
+      }
+    },
+    "%@ label" : {
+
+    },
+    "%@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "%@ – %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ – %2$@"
+          }
+        }
+      }
+    },
+    "%@, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@"
+          }
+        }
+      }
+    },
+    "%@, %lld planned, %lld notes edited" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$lld planned, %3$lld notes edited"
+          }
+        }
+      }
+    },
+    "%@, %lld planned, ^[%lld note](inflect: true) edited" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$lld planned, ^[%3$lld note](inflect: true) edited"
+          }
+        }
+      }
+    },
+    "%lld" : {
+
+    },
+    "%lld Results" : {
+
+    },
+    "%lld more" : {
+
+    },
+    "%lld more characters to go." : {
+
+    },
+    "%lld notes" : {
+
+    },
+    "+%lld" : {
+
+    },
+    "1 Result" : {
+
+    },
+    "1 more character to go." : {
+
+    },
+    "1 note" : {
+
+    },
+    "A synced image can't be read with this passphrase." : {
+
+    },
+    "A synced image isn't one notes can hold (%@, %lld bytes)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A synced image isn't one notes can hold (%1$@, %2$lld bytes)."
+          }
+        }
+      }
+    },
+    "A synced note can't be read with this passphrase." : {
+
+    },
+    "A tag needs a letter." : {
+
+    },
+    "Account" : {
+
+    },
+    "Add Website…" : {
+
+    },
+    "Add a tag" : {
+
+    },
+    "Add a tag, e.g. noteanywhere" : {
+
+    },
+    "Add the browser extension" : {
+
+    },
+    "All Notes" : {
+
+    },
+    "All Notes (No Folder)" : {
+
+    },
+    "Allow Accessibility" : {
+
+    },
+    "Allow Accessibility to see which chat or file you're in." : {
+
+    },
+    "Allowed" : {
+
+    },
+    "Another device already set a sync passphrase. Enter that one." : {
+
+    },
+    "App" : {
+
+    },
+    "App · %@" : {
+
+    },
+    "Appearance" : {
+
+    },
+    "Apple Intelligence" : {
+
+    },
+    "Apple Intelligence couldn't finish: %@" : {
+
+    },
+    "Apple Intelligence declined to rewrite this text." : {
+
+    },
+    "Apple Intelligence is still getting ready. Try again in a few minutes." : {
+
+    },
+    "Apple Intelligence isn't available right now." : {
+
+    },
+    "Apple Intelligence needs %@ 26 or later." : {
+
+    },
+    "Apple Intelligence · on this %@" : {
+
+    },
+    "At least 8 characters" : {
+
+    },
+    "Automatic" : {
+
+    },
+    "Automatic (%@)" : {
+
+    },
+    "Automatic follows your Mac's Light or Dark setting." : {
+
+    },
+    "Blue" : {
+
+    },
+    "Browser: show or hide the page's notes" : {
+
+    },
+    "Calendar" : {
+
+    },
+    "Calendar: previous / today / next" : {
+
+    },
+    "Cancel" : {
+
+    },
+    "Center the graph and zoom to fit it" : {
+
+    },
+    "Check for Updates…" : {
+
+    },
+    "Check your email" : {
+
+    },
+    "Checking your account…" : {
+
+    },
+    "Close" : {
+
+    },
+    "Close Peek" : {
+
+    },
+    "Close Search" : {
+
+    },
+    "Close the peek" : {
+
+    },
+    "Closes the editor" : {
+
+    },
+    "Code from the email" : {
+
+    },
+    "Color" : {
+
+    },
+    "Connections" : {
+
+    },
+    "Continue with Google" : {
+
+    },
+    "Copy Link" : {
+
+    },
+    "Couldn't encrypt the note." : {
+
+    },
+    "Couldn't reach noteanywhere.app: %@" : {
+
+    },
+    "Couldn't save the note: %@" : {
+
+    },
+    "Create" : {
+
+    },
+    "Cyan" : {
+
+    },
+    "Dark" : {
+
+    },
+    "Dates in notes" : {
+
+    },
+    "Day" : {
+
+    },
+    "Day, week or month" : {
+
+    },
+    "Day/Month/Year" : {
+
+    },
+    "Delete" : {
+
+    },
+    "Delete Folder" : {
+
+    },
+    "Delete Note" : {
+
+    },
+    "Delete Note…" : {
+
+    },
+    "Delete the selected note" : {
+
+    },
+    "Delete this note?" : {
+
+    },
+    "Dim notes whose title doesn't contain this" : {
+
+    },
+    "Done" : {
+
+    },
+    "Downloaded" : {
+
+    },
+    "Duplicate" : {
+
+    },
+    "Duplicate Note" : {
+
+    },
+    "Each note joined to its #tags; notes sharing a tag meet there" : {
+
+    },
+    "Each note joined to its app or website" : {
+
+    },
+    "Each note shows up here as a dot, joined to its app or website, to the notes it links to and to notes with a similar meaning." : {
+
+    },
+    "Edit Address…" : {
+
+    },
+    "Edited" : {
+
+    },
+    "Edited %@" : {
+
+    },
+    "Editor" : {
+
+    },
+    "Editor shortcuts appear here once the editor is installed." : {
+
+    },
+    "Email" : {
+
+    },
+    "Email Instead" : {
+
+    },
+    "Email Me a Sign-In Link" : {
+
+    },
+    "Enter the notes password once on this device." : {
+
+    },
+    "Enter your sync passphrase" : {
+
+    },
+    "Feedback Sent" : {
+
+    },
+    "Filter" : {
+
+    },
+    "Find any note by meaning or keyword, from every app and website." : {
+
+    },
+    "Find in Note" : {
+
+    },
+    "Fit Graph" : {
+
+    },
+    "Folder" : {
+
+    },
+    "Folders" : {
+
+    },
+    "Folders and Tags" : {
+
+    },
+    "General" : {
+
+    },
+    "Get Started" : {
+
+    },
+    "Get the Extension" : {
+
+    },
+    "Go to today (⌘T)" : {
+
+    },
+    "Graph" : {
+
+    },
+    "Graph of notes" : {
+
+    },
+    "Graph settings" : {
+
+    },
+    "Green" : {
+
+    },
+    "Grey" : {
+
+    },
+    "Hide Inspector (⌥⌘I)" : {
+
+    },
+    "Highlights its notes" : {
+
+    },
+    "Hint (recommended)" : {
+
+    },
+    "Hint: %@" : {
+
+    },
+    "If you forget this password, your locked notes can't be recovered." : {
+
+    },
+    "Image %@ is missing from this device." : {
+
+    },
+    "Images can be up to %lld MB." : {
+
+    },
+    "Images didn't sync: %@" : {
+
+    },
+    "Inspector" : {
+
+    },
+    "Keep notes in step with NoteAnywhere on your Mac." : {
+
+    },
+    "Keyboard Shortcuts" : {
+
+    },
+    "Kind" : {
+
+    },
+    "Last step: choose a sync passphrase" : {
+
+    },
+    "Last synced" : {
+
+    },
+    "Light" : {
+
+    },
+    "Linked page" : {
+
+    },
+    "Links" : {
+
+    },
+    "Links between notes" : {
+
+    },
+    "Lock All Notes" : {
+
+    },
+    "Lock Note" : {
+
+    },
+    "Locked Note" : {
+
+    },
+    "Locked notes are encrypted with this password, here and wherever they sync. %@ can unlock them on this device." : {
+
+    },
+    "Message" : {
+
+    },
+    "Month" : {
+
+    },
+    "Month/Day/Year" : {
+
+    },
+    "More" : {
+
+    },
+    "Move to" : {
+
+    },
+    "Name" : {
+
+    },
+    "New Folder" : {
+
+    },
+    "New Folder…" : {
+
+    },
+    "New Note" : {
+
+    },
+    "New Note (⌘N)" : {
+
+    },
+    "New Note for %@" : {
+
+    },
+    "New Note for App" : {
+
+    },
+    "New Note for Website" : {
+
+    },
+    "New note" : {
+
+    },
+    "New note for a website" : {
+
+    },
+    "Next" : {
+
+    },
+    "Next %@" : {
+
+    },
+    "Next %@ (⌘→)" : {
+
+    },
+    "No App in Front" : {
+
+    },
+    "No Connections" : {
+
+    },
+    "No Note Selected" : {
+
+    },
+    "No Notes" : {
+
+    },
+    "No Notes Here Yet" : {
+
+    },
+    "No Notes Yet" : {
+
+    },
+    "No Starred Notes" : {
+
+    },
+    "No additional text" : {
+
+    },
+    "No note is locked yet." : {
+
+    },
+    "No other note has these tags yet." : {
+
+    },
+    "No password: we email you a one-time sign-in link." : {
+
+    },
+    "No vault yet." : {
+
+    },
+    "None" : {
+
+    },
+    "Not Available" : {
+
+    },
+    "Not Signed In" : {
+
+    },
+    "Not Yet Downloaded" : {
+
+    },
+    "Not a picture (or an SVG)." : {
+
+    },
+    "Not done" : {
+
+    },
+    "Not yet" : {
+
+    },
+    "Note" : {
+
+    },
+    "Note Deleted" : {
+
+    },
+    "NoteAnywhere" : {
+
+    },
+    "NoteAnywhere Cloud" : {
+
+    },
+    "NoteAnywhere couldn't read the request" : {
+
+    },
+    "Notes" : {
+
+    },
+    "Notes Without a Source" : {
+
+    },
+    "Notes appear on the days you edit them. Type @today or @tomorrow in a note to put a line or task on a day." : {
+
+    },
+    "Notes can't hold this kind of image (%@)." : {
+
+    },
+    "Notes follow the chat, DM or channel you're in. Write one in #design-review, and it's there the next time you are." : {
+
+    },
+    "Notes password" : {
+
+    },
+    "Notes stay on this device only." : {
+
+    },
+    "Notes sync between your Mac and iPhone. Each account only ever sees its own notes." : {
+
+    },
+    "Notes that show up where they belong." : {
+
+    },
+    "Notes with a similar meaning" : {
+
+    },
+    "Notes you edit on this day appear here. Type @today or @tomorrow in a note to put a line or task on a day." : {
+
+    },
+    "Notes you edit on this day, and lines dated for it, appear here." : {
+
+    },
+    "Notes you edit or plan for this week appear here." : {
+
+    },
+    "Nothing Here Yet" : {
+
+    },
+    "Nothing This Week" : {
+
+    },
+    "Nothing on This Day" : {
+
+    },
+    "Nothing planned or edited" : {
+
+    },
+    "Off" : {
+
+    },
+    "On" : {
+
+    },
+    "On This iPhone" : {
+
+    },
+    "Only web addresses (http or https) have previews." : {
+
+    },
+    "Open" : {
+
+    },
+    "Open %@" : {
+
+    },
+    "Open %@ in Safari" : {
+
+    },
+    "Open Note in New Window" : {
+
+    },
+    "Open Notes" : {
+
+    },
+    "Open Page" : {
+
+    },
+    "Open Page, Copy Link, Edit Address" : {
+
+    },
+    "Open Settings" : {
+
+    },
+    "Open as Main Note" : {
+
+    },
+    "Open in NoteAnywhere" : {
+
+    },
+    "Open it on your Mac to read or edit it." : {
+
+    },
+    "Open notes by themselves" : {
+
+    },
+    "Open the email on this device and click its link. It brings you back here, signed in." : {
+
+    },
+    "Open this page in the main view" : {
+
+    },
+    "Open “%@”" : {
+
+    },
+    "Opens the note" : {
+
+    },
+    "Opens the note for editing" : {
+
+    },
+    "Opens the note in NoteAnywhere" : {
+
+    },
+    "Or enter the code from the email" : {
+
+    },
+    "Orange" : {
+
+    },
+    "Page Actions" : {
+
+    },
+    "Page address, e.g. github.com/vercel/next.js" : {
+
+    },
+    "Password" : {
+
+    },
+    "Pick a note in the sidebar, or press ⌘N to start one." : {
+
+    },
+    "Pictures can be up to 5 MB." : {
+
+    },
+    "Pin" : {
+
+    },
+    "Pin Note" : {
+
+    },
+    "Pink" : {
+
+    },
+    "Pinned" : {
+
+    },
+    "Planned" : {
+
+    },
+    "Press ⌘N to write a note. Use + to tie one to a website or an app." : {
+
+    },
+    "Previous" : {
+
+    },
+    "Previous %@" : {
+
+    },
+    "Previous %@ (⌘←)" : {
+
+    },
+    "Previous 30 Days" : {
+
+    },
+    "Previous 7 Days" : {
+
+    },
+    "Problem" : {
+
+    },
+    "Purple" : {
+
+    },
+    "Quit NoteAnywhere" : {
+
+    },
+    "Ready" : {
+
+    },
+    "Red" : {
+
+    },
+    "Related Notes" : {
+
+    },
+    "Remove #%@" : {
+
+    },
+    "Remove #%@ from this note" : {
+
+    },
+    "Remove Lock" : {
+
+    },
+    "Remove Website" : {
+
+    },
+    "Rename" : {
+
+    },
+    "Rename Folder" : {
+
+    },
+    "Rename Folder…" : {
+
+    },
+    "Rename…" : {
+
+    },
+    "Report a problem or suggest an idea. It goes straight to the developer." : {
+
+    },
+    "Results" : {
+
+    },
+    "Return adds the new tag #%@." : {
+
+    },
+    "Safari" : {
+
+    },
+    "Save" : {
+
+    },
+    "Saved as a note for this page." : {
+
+    },
+    "Search All Notes" : {
+
+    },
+    "Search All Notes (⌥⌘F)" : {
+
+    },
+    "Search Model" : {
+
+    },
+    "Search Notes" : {
+
+    },
+    "Search Your Notes" : {
+
+    },
+    "Search all notes" : {
+
+    },
+    "Search all notes from anywhere" : {
+
+    },
+    "Search by meaning or keyword" : {
+
+    },
+    "Search finds notes by meaning with a small on-device model (about 90 MB), downloaded on your first search. %@" : {
+
+    },
+    "Search finds notes by meaning with a small on-device model (about 90 MB), downloaded on your first search. ✨ in a note rewrites text on this iPhone; nothing leaves it." : {
+
+    },
+    "Search notes" : {
+
+    },
+    "Select" : {
+
+    },
+    "Select a note to see its tags and related notes." : {
+
+    },
+    "Send" : {
+
+    },
+    "Send Feedback" : {
+
+    },
+    "Send Feedback…" : {
+
+    },
+    "Sending…" : {
+
+    },
+    "Sent with %@." : {
+
+    },
+    "Set Password" : {
+
+    },
+    "Set a Password for Locked Notes" : {
+
+    },
+    "Settings" : {
+
+    },
+    "Settings…" : {
+
+    },
+    "Share" : {
+
+    },
+    "Share Note" : {
+
+    },
+    "Show" : {
+
+    },
+    "Show Inspector: tags and related notes (⌥⌘I)" : {
+
+    },
+    "Show Notes / Calendar / Graph" : {
+
+    },
+    "Show every note tagged #%@" : {
+
+    },
+    "Show notes from one app or site" : {
+
+    },
+    "Show or hide notes for the app (and channel or file) in front" : {
+
+    },
+    "Show/Hide Overlay" : {
+
+    },
+    "Shows every note" : {
+
+    },
+    "Shows notes from one app or site" : {
+
+    },
+    "Shows the notes in this folder" : {
+
+    },
+    "Shows the notes with this tag" : {
+
+    },
+    "Shows the starred notes" : {
+
+    },
+    "Sign In" : {
+
+    },
+    "Sign Out" : {
+
+    },
+    "Sign in to sync" : {
+
+    },
+    "Sign in to sync." : {
+
+    },
+    "Signed in as" : {
+
+    },
+    "Similar" : {
+
+    },
+    "Similar Meaning" : {
+
+    },
+    "Site · %@" : {
+
+    },
+    "So notes can follow the chat, channel or file you're in, not just the app." : {
+
+    },
+    "Sources" : {
+
+    },
+    "Star" : {
+
+    },
+    "Star Note" : {
+
+    },
+    "Starred" : {
+
+    },
+    "Suggestion" : {
+
+    },
+    "Swipe right on a note, or touch and hold it, to star it." : {
+
+    },
+    "Switch to an app to see its notes." : {
+
+    },
+    "Sync" : {
+
+    },
+    "Sync Now" : {
+
+    },
+    "Sync passphrase" : {
+
+    },
+    "System Settings" : {
+
+    },
+    "Tag this note to see the notes that share its tags." : {
+
+    },
+    "Tags" : {
+
+    },
+    "Tap + to write one, or share a page or some text to NoteAnywhere." : {
+
+    },
+    "Thank you." : {
+
+    },
+    "Thank you. Replies go to %@." : {
+
+    },
+    "That code didn't work. Check it, or send a new one." : {
+
+    },
+    "That isn't a web address." : {
+
+    },
+    "That passphrase doesn't open your synced notes." : {
+
+    },
+    "That password doesn't open this note." : {
+
+    },
+    "That sign-in link didn't work. Send a new one." : {
+
+    },
+    "The feedback server answered %lld. Try again, or email instead." : {
+
+    },
+    "The first search downloads the search model (about 90 MB)." : {
+
+    },
+    "The image data was unreadable." : {
+
+    },
+    "The note moves into it." : {
+
+    },
+    "The one you chose before" : {
+
+    },
+    "The picture couldn't be converted." : {
+
+    },
+    "The picture couldn't be read." : {
+
+    },
+    "The same passphrase" : {
+
+    },
+    "The site" : {
+
+    },
+    "The two passphrases don't match yet." : {
+
+    },
+    "This %@ doesn't support Apple Intelligence." : {
+
+    },
+    "This Note Is Locked" : {
+
+    },
+    "This empty note will be removed." : {
+
+    },
+    "This locked note is damaged." : {
+
+    },
+    "This note is locked." : {
+
+    },
+    "This note is too long for the on-device model. Select a part of it and try again." : {
+
+    },
+    "This note no longer exists." : {
+
+    },
+    "This note was deleted, maybe on another device." : {
+
+    },
+    "This note was deleted." : {
+
+    },
+    "Ticks the task in its note" : {
+
+    },
+    "To see page notes on websites, turn on NoteAnywhere in Settings › Apps › Safari › Extensions, then allow it on the sites you want." : {
+
+    },
+    "Today" : {
+
+    },
+    "Turn On Encrypted Sync" : {
+
+    },
+    "Turn on Apple Intelligence in %@ to use this." : {
+
+    },
+    "Turn on Links, Sources, Tags or Similar Meaning to see how your notes connect." : {
+
+    },
+    "Turn on Links, Sources, Tags or Similar to see how your notes connect." : {
+
+    },
+    "Type #tags in your notes, link notes with [text](note://id), or keep writing: similar notes join up once indexed." : {
+
+    },
+    "Type it again" : {
+
+    },
+    "Unknown action." : {
+
+    },
+    "Unlock" : {
+
+    },
+    "Unlock Synced Notes" : {
+
+    },
+    "Unlock it to read it." : {
+
+    },
+    "Unlock it to see its tags." : {
+
+    },
+    "Unlock with %@" : {
+
+    },
+    "Unpin" : {
+
+    },
+    "Unpin Note" : {
+
+    },
+    "Unstar" : {
+
+    },
+    "Unstar Note" : {
+
+    },
+    "Up and Down Arrow choose a note, Return edits it, Escape clears the search" : {
+
+    },
+    "Up and Down Arrow choose a note, Return opens it in NoteAnywhere, Escape closes" : {
+
+    },
+    "Use a Different Email" : {
+
+    },
+    "Verify" : {
+
+    },
+    "Version" : {
+
+    },
+    "View" : {
+
+    },
+    "We sent a sign-in link to %@. It expires in an hour." : {
+
+    },
+    "Week" : {
+
+    },
+    "Welcome to NoteAnywhere" : {
+
+    },
+    "What went wrong, and what were you doing?" : {
+
+    },
+    "What would make NoteAnywhere better?" : {
+
+    },
+    "When an app, chat or web page has notes. Off: ⌥⇧M shows them on the Mac, ⌥⇧N in the browser." : {
+
+    },
+    "With day and month names" : {
+
+    },
+    "Write a note…" : {
+
+    },
+    "Write one and it will be waiting when you come back." : {
+
+    },
+    "Write something first." : {
+
+    },
+    "Wrong password." : {
+
+    },
+    "Year-Month-Day" : {
+
+    },
+    "Yellow" : {
+
+    },
+    "Yesterday" : {
+
+    },
+    "You can also type # in the note." : {
+
+    },
+    "You chose it when you first turned on sync on another device." : {
+
+    },
+    "Your email, if you'd like a reply" : {
+
+    },
+    "Your notes are encrypted with it on this device before they're uploaded, so the server can't read them. Each of your other devices asks for it once. Keep it in your password manager: if you forget it, the synced copy can't be opened (the notes on your devices are fine)." : {
+
+    },
+    "Your notes on the web pages they're about, in Chrome, Brave, Edge or Arc. Edit a note in either place and the other updates." : {
+
+    },
+    "^[%lld connection](inflect: true), %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "^[%1$lld connection](inflect: true), %2$@"
+          }
+        }
+      }
+    },
+    "^[%lld note](inflect: true)" : {
+
+    },
+    "iCloud (coming soon)" : {
+
+    },
+    "you@example.com" : {
+
+    },
+    "“%@” will be removed." : {
+
+    }
+  },
+  "version" : "1.0"
+}

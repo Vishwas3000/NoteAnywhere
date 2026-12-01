@@ -13,6 +13,8 @@ cp "$BIN" "$APP/Contents/MacOS/MemoryNotes"
 ditto "$(dirname "$BIN")/Sparkle.framework" "$APP/Contents/Frameworks/Sparkle.framework"
 rm -rf "$APP/Contents/Frameworks/Sparkle.framework/XPCServices" "$APP/Contents/Frameworks/Sparkle.framework/Versions/B/XPCServices"
 cp Info.plist "$APP/Contents/"
+# The app's text in every language (app/Localizable.xcstrings, shared with the iPhone app), as <language>.lproj folders.
+xcrun xcstringstool compile app/Localizable.xcstrings --output-directory "$APP/Contents/Resources"
 plutil -replace CFBundleShortVersionString -string "$(cat VERSION)" "$APP/Contents/Info.plist"  # release.sh overrides with a tag
 # Dependencies' resources (swift-transformers' fallback tokenizer configs); Bundle.module looks in Contents/Resources.
 for bundle in "$(dirname "$BIN")"/*.bundle; do [ ! -d "$bundle" ] || cp -R "$bundle" "$APP/Contents/Resources/"; done
