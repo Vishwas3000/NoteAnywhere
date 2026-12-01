@@ -70,7 +70,7 @@ class Cloud(private val store: Store, private val secrets: Secrets) {
         map["error_description"]?.let { throw Failure(it) }
         val access = map["access_token"]
         val refresh = map["refresh_token"]
-        if (access == null || refresh == null) throw Failure("That sign-in link didn't work. Send a new one.")
+        if (access == null || refresh == null) throw Failure(text(R.string.link_failed, "That sign-in link didn't work. Send a new one."))
         val user = JSONObject(send("GET", "auth/v1/user", token = access))
         signedIn(JSONObject().put("access_token", access).put("refresh_token", refresh).put("user", user)
             .put("expires_at", map["expires_at"]?.toDoubleOrNull()).put("expires_in", map["expires_in"]?.toDoubleOrNull()))
@@ -114,15 +114,15 @@ class Cloud(private val store: Store, private val secrets: Secrets) {
         } catch (e: Failure) {
             if (e.status != 409) throw e
             step = Step.EnterVault
-            throw Failure("Another device already set a sync passphrase. Enter that one.")
+            throw Failure(text(R.string.passphrase_exists, "Another device already set a sync passphrase. Enter that one."))
         }
         unlocked(key)
     }
 
     suspend fun enterVault(passphrase: String) = perform {
-        val row = JSONArray(rest("GET", "vaults?select=salt,wrapped")).optJSONObject(0) ?: throw Failure("No vault yet.")
+        val row = JSONArray(rest("GET", "vaults?select=salt,wrapped")).optJSONObject(0) ?: throw Failure(text(R.string.no_vault, "No vault yet."))
         val key = Vault.unwrap(passphrase, row.getString("salt"), row.getString("wrapped"))
-            ?: throw Failure("That passphrase doesn't open your synced notes.")
+            ?: throw Failure(text(R.string.wrong_passphrase, "That passphrase doesn't open your synced notes."))
         unlocked(key)
     }
 
@@ -230,7 +230,7 @@ class Cloud(private val store: Store, private val secrets: Secrets) {
                     session = null
                     step = Step.SignedOut
                 }
-                throw Failure(message ?: "The sync server answered $status.", status)
+                throw Failure(message ?: text(R.string.server_answered, "The sync server answered %1\$d.", status), status)
             }
             return text
         } finally {
@@ -240,7 +240,7 @@ class Cloud(private val store: Store, private val secrets: Secrets) {
 
     /** A valid access token, refreshed a minute before it expires. */
     private suspend fun accessToken(): String = refreshing.withLock {
-        var s = session ?: throw Failure("Sign in to sync.")
+        var s = session ?: throw Failure(text(R.string.sign_in_to_sync, "Sign in to sync."))
         if (s.expiresAt - 60 < System.currentTimeMillis() / 1000.0) {
             s = Session(auth("token", JSONObject().put("refresh_token", s.refreshToken), "grant_type=refresh_token"))
             secrets.set("session", s.json().toString())
@@ -274,4 +274,4 @@ private class Session(val accessToken: String, val refreshToken: String, val exp
         .put("expires_at", expiresAt).put("user", JSONObject().put("id", userID).put("email", email))
 }
 
-private fun fail(): Nothing = throw Cloud.Failure("That code didn't work. Check it, or send a new one.")
+private fun fail(): Nothing = throw Cloud.Failure(text(R.string.code_failed, "That code didn't work. Check it, or send a new one."))

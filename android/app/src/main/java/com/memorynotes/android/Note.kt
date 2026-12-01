@@ -22,7 +22,7 @@ data class Note(
     val dirty: Boolean = false,  // edited here, not pushed yet
 ) {
     /** The first line without Markdown, as Note.swift's `title`. */
-    val title: String get() = if (locked) "Locked Note" else plainLines(1).firstOrNull() ?: "New Note"
+    val title: String get() = if (locked) text(R.string.locked_note, "Locked Note") else plainLines(1).firstOrNull() ?: text(R.string.new_note, "New Note")
     val preview: String get() = if (locked) "" else plainLines(5).drop(1).joinToString(" ")
 
     private fun plainLines(limit: Int): List<String> {
@@ -73,3 +73,8 @@ val noteColors = mapOf(
     "grey" to 0xFF5F6368, "blue" to 0xFF1A73E8, "red" to 0xFFD93025, "yellow" to 0xFFF9AB00, "green" to 0xFF1E8E3E,
     "pink" to 0xFFD01884, "purple" to 0xFF9334E6, "cyan" to 0xFF007B83, "orange" to 0xFFFA903E,
 )
+
+/** The app's resources, for text shown from code without a Context (sync errors, a note's fallback title), set by
+ * App.start. Unset in JVM unit tests, where text() gives the English it's handed (D92). */
+var appResources: android.content.res.Resources? = null
+fun text(id: Int, english: String, vararg args: Any): String = appResources?.getString(id, *args) ?: english.format(*args)

@@ -28,7 +28,7 @@ class Secrets(context: Context) {
         cipher.init(Cipher.ENCRYPT_MODE, key())
         val tmp = File(file.path + ".tmp")
         tmp.writeBytes(cipher.iv + cipher.doFinal(json.toString().toByteArray()))
-        if (!tmp.renameTo(file)) throw java.io.IOException("Couldn't save the sign-in")
+        if (!tmp.renameTo(file)) throw java.io.IOException(text(R.string.couldnt_save_signin, "Couldn't save the sign-in"))
     }
 
     private fun read(): JSONObject {

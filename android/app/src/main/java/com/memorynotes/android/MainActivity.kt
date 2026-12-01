@@ -7,6 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -89,6 +90,7 @@ object App {
     private var pushSoon: Job? = null
 
     fun start(context: Context) {
+        appResources = context.resources  // the app's language for text() (D92); a language change restarts the activity
         if (::store.isInitialized) return
         store = Store(File(context.filesDir, "notes.json")) { version++ }
         cloud = Cloud(store, Secrets(context))
@@ -188,7 +190,7 @@ private fun Form(content: @Composable () -> Unit) {
         // Signing in is where people get stuck, so feedback is here too, not only in the notes list's menu.
         var feedback by rememberSaveable { mutableStateOf(false) }
         if (feedback) FeedbackDialog { feedback = false }
-        TextButton({ feedback = true }) { Text("Send feedback · Version ${appVersion(LocalContext.current)}") }
+        TextButton({ feedback = true }) { Text(stringResource(R.string.send_feedback_version, appVersion(LocalContext.current))) }
     }
 }
 
@@ -200,17 +202,17 @@ private fun SignIn() {
     var code by rememberSaveable { mutableStateOf("") }
     Form {
         if (cloud.step == Cloud.Step.SignedOut) {
-            Text("Sign in with the account you sync your Mac or iPhone with. We'll email you a code.")
-            OutlinedTextField(email, { email = it }, Modifier.fillMaxWidth(), label = { Text("Email") }, singleLine = true,
+            Text(stringResource(R.string.sign_in_intro))
+            OutlinedTextField(email, { email = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.email)) }, singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email))
-            Button({ scope.launch { cloud.sendCode(email) } }, enabled = email.contains('@') && !cloud.busy) { Text("Send code") }
+            Button({ scope.launch { cloud.sendCode(email) } }, enabled = email.contains('@') && !cloud.busy) { Text(stringResource(R.string.send_code)) }
         } else {
-            Text("Enter the code sent to ${cloud.pendingEmail}, or tap the link in that email on this phone.")
-            OutlinedTextField(code, { code = it }, Modifier.fillMaxWidth(), label = { Text("Code") }, singleLine = true,
+            Text(stringResource(R.string.enter_code, cloud.pendingEmail ?: ""))
+            OutlinedTextField(code, { code = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.code)) }, singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button({ scope.launch { cloud.verify(code) } }, enabled = code.any { it.isDigit() } && !cloud.busy) { Text("Sign in") }
-                TextButton({ code = ""; cloud.cancelCode() }) { Text("Use another email") }
+                Button({ scope.launch { cloud.verify(code) } }, enabled = code.any { it.isDigit() } && !cloud.busy) { Text(stringResource(R.string.sign_in)) }
+                TextButton({ code = ""; cloud.cancelCode() }) { Text(stringResource(R.string.use_another_email)) }
             }
         }
     }
@@ -222,11 +224,11 @@ private fun CheckingVault() {
     val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) { cloud.recheckVault() }
     Form {
-        Text("Checking your sync passphrase…")
+        Text(stringResource(R.string.checking_passphrase))
         if (cloud.error != null) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button({ scope.launch { cloud.recheckVault() } }) { Text("Try again") }
-                TextButton({ cloud.signOut() }) { Text("Sign out") }
+                Button({ scope.launch { cloud.recheckVault() } }) { Text(stringResource(R.string.try_again)) }
+                TextButton({ cloud.signOut() }) { Text(stringResource(R.string.sign_out)) }
             }
         }
     }
@@ -241,16 +243,14 @@ private fun VaultScreen() {
     var again by remember { mutableStateOf("") }
     Form {
         Text(
-            if (creating) "Choose a sync passphrase. Your notes are encrypted with it before they leave this phone; " +
-                "your other devices ask for it once. It can't be recovered if you forget it."
-            else "Enter the sync passphrase you set on your Mac or iPhone."
+            if (creating) stringResource(R.string.choose_passphrase) else stringResource(R.string.enter_passphrase)
         )
-        Text("Signed in as ${cloud.email}", style = MaterialTheme.typography.bodySmall)
-        OutlinedTextField(passphrase, { passphrase = it }, Modifier.fillMaxWidth(), label = { Text("Sync passphrase") },
+        Text(stringResource(R.string.signed_in_as, cloud.email ?: ""), style = MaterialTheme.typography.bodySmall)
+        OutlinedTextField(passphrase, { passphrase = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.sync_passphrase)) },
             singleLine = true, visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
         if (creating) {
-            OutlinedTextField(again, { again = it }, Modifier.fillMaxWidth(), label = { Text("Again") },
+            OutlinedTextField(again, { again = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.again)) },
                 singleLine = true, visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
         }
@@ -258,8 +258,8 @@ private fun VaultScreen() {
             Button(
                 { scope.launch { if (creating) cloud.createVault(passphrase) else cloud.enterVault(passphrase) } },
                 enabled = passphrase.isNotEmpty() && (!creating || passphrase == again) && !cloud.busy,
-            ) { Text(if (creating) "Set passphrase" else "Unlock") }
-            TextButton({ cloud.signOut() }) { Text("Sign out") }
+            ) { Text(stringResource(if (creating) R.string.set_passphrase else R.string.unlock)) }
+            TextButton({ cloud.signOut() }) { Text(stringResource(R.string.sign_out)) }
         }
     }
 }
@@ -298,12 +298,12 @@ private fun NotesList(onOpen: (String) -> Unit) {
 
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text("Notes") }, actions = {
+            TopAppBar(title = { Text(stringResource(R.string.notes)) }, actions = {
                 TextButton({ menu = true }) { Text("⋮", style = MaterialTheme.typography.titleLarge) }
                 DropdownMenu(menu, { menu = false }) {
-                    DropdownMenuItem({ Text("Send feedback") }, { menu = false; feedback = true })
-                    DropdownMenuItem({ Text("Sign out ${cloud.email ?: ""}") }, { menu = false; cloud.signOut() })
-                    DropdownMenuItem({ Text("Version ${appVersion(context)}") }, {}, enabled = false)
+                    DropdownMenuItem({ Text(stringResource(R.string.send_feedback)) }, { menu = false; feedback = true })
+                    DropdownMenuItem({ Text(stringResource(R.string.sign_out_email, cloud.email ?: "")) }, { menu = false; cloud.signOut() })
+                    DropdownMenuItem({ Text(stringResource(R.string.version, appVersion(context))) }, {}, enabled = false)
                 }
             })
         },
@@ -313,24 +313,24 @@ private fun NotesList(onOpen: (String) -> Unit) {
     ) { padding ->
         Column(Modifier.padding(padding)) {
             OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                placeholder = { Text("Search") }, singleLine = true)
+                placeholder = { Text(stringResource(R.string.search)) }, singleLine = true)
             LazyRow(Modifier.padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 item { Spacer(Modifier.width(8.dp)) }
-                item { FilterChip(folder == null && !starred, { folder = null; starred = false }, { Text("All Notes") }) }
-                item { FilterChip(starred, { folder = null; starred = true }, { Text("⭐ Starred") }) }
+                item { FilterChip(folder == null && !starred, { folder = null; starred = false }, { Text(stringResource(R.string.all_notes)) }) }
+                item { FilterChip(starred, { folder = null; starred = true }, { Text("⭐ " + stringResource(R.string.starred)) }) }
                 items(folders, key = { it.id }) { f -> FilterChip(folder == f.id, { folder = f.id; starred = false }, { Text(f.name) }) }
             }
             cloud.error?.let { Text(it, Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.error) }
             PullToRefreshBox(cloud.busy, { scope.launch { cloud.sync(pull = true) } }, Modifier.fillMaxSize()) {
                 LazyColumn(Modifier.fillMaxSize()) {
                     if (notes.isEmpty()) item {
-                        Text(if (query.isNotBlank()) "No matches." else if (starred) "No starred notes." else "No notes yet.",
+                        Text(stringResource(if (query.isNotBlank()) R.string.no_matches else if (starred) R.string.no_starred_notes else R.string.no_notes_yet),
                             Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     if (pinned.isNotEmpty()) {
-                        item { Section("Pinned") }
+                        item { Section(stringResource(R.string.pinned)) }
                         items(pinned, key = { it.id }) { note -> NoteRow(note, folderNames[note.folderId], onOpen) }
-                        if (rest.isNotEmpty()) item { Section("Notes") }
+                        if (rest.isNotEmpty()) item { Section(stringResource(R.string.notes)) }
                     }
                     items(rest, key = { it.id }) { note -> NoteRow(note, folderNames[note.folderId], onOpen) }
                 }
@@ -338,6 +338,14 @@ private fun NotesList(onOpen: (String) -> Unit) {
         }
     }
 }
+
+/** A note colour's name in the app's language. */
+@Composable
+private fun colourName(name: String): String = stringResource(when (name) {
+    "grey" -> R.string.colour_grey; "blue" -> R.string.colour_blue; "red" -> R.string.colour_red
+    "yellow" -> R.string.colour_yellow; "green" -> R.string.colour_green; "pink" -> R.string.colour_pink
+    "purple" -> R.string.colour_purple; "cyan" -> R.string.colour_cyan; else -> R.string.colour_orange
+})
 
 @Composable
 private fun Section(title: String) {
@@ -377,18 +385,18 @@ private fun NoteMenu(id: String, expanded: Boolean, onDismiss: () -> Unit, onOpe
     val close = { colors = false; onDismiss() }
     DropdownMenu(expanded, close) {
         if (colors) {
-            DropdownMenuItem({ Text("No Colour") }, { close(); App.setMeta(id) { it.copy(color = null) } })
+            DropdownMenuItem({ Text(stringResource(R.string.no_colour)) }, { close(); App.setMeta(id) { it.copy(color = null) } })
             for ((name, argb) in noteColors) {
-                DropdownMenuItem({ Text(name.replaceFirstChar { it.uppercase() }) }, { close(); App.setMeta(id) { it.copy(color = name) } },
+                DropdownMenuItem({ Text(colourName(name)) }, { close(); App.setMeta(id) { it.copy(color = name) } },
                     leadingIcon = { Box(Modifier.size(12.dp).background(Color(argb), CircleShape)) })
             }
         } else {
-            DropdownMenuItem({ Text(if (note.pinned) "Unpin" else "Pin") }, { close(); App.setMeta(id) { it.copy(pinned = !it.pinned) } })
-            DropdownMenuItem({ Text(if (note.starred) "Unstar" else "Star") }, { close(); App.setMeta(id) { it.copy(starred = !it.starred) } })
-            DropdownMenuItem({ Text("Colour…") }, { colors = true })
+            DropdownMenuItem({ Text(stringResource(if (note.pinned) R.string.unpin else R.string.pin)) }, { close(); App.setMeta(id) { it.copy(pinned = !it.pinned) } })
+            DropdownMenuItem({ Text(stringResource(if (note.starred) R.string.unstar else R.string.star)) }, { close(); App.setMeta(id) { it.copy(starred = !it.starred) } })
+            DropdownMenuItem({ Text(stringResource(R.string.colour_menu)) }, { colors = true })
             if (!note.locked) {
-                DropdownMenuItem({ Text("Duplicate") }, { close(); App.duplicate(id)?.let(onOpen) })
-                DropdownMenuItem({ Text("Share") }, {
+                DropdownMenuItem({ Text(stringResource(R.string.duplicate)) }, { close(); App.duplicate(id)?.let(onOpen) })
+                DropdownMenuItem({ Text(stringResource(R.string.share)) }, {
                     close()
                     App.flush()  // share what's typed, not what was last saved
                     App.store.note(id)?.takeIf { !it.locked }?.let { n ->
@@ -413,9 +421,9 @@ private fun Editor(id: String, onClose: () -> Unit, onOpen: (String) -> Unit) {
     Scaffold(topBar = {
         TopAppBar(
             title = {},
-            navigationIcon = { TextButton(onClose) { Text("‹ Notes") } },
+            navigationIcon = { TextButton(onClose) { Text("‹ " + stringResource(R.string.notes)) } },
             actions = {
-                if (note != null && !note.locked) TextButton({ confirmDelete = true }) { Text("Delete") }
+                if (note != null && !note.locked) TextButton({ confirmDelete = true }) { Text(stringResource(R.string.delete)) }
                 Box {
                     TextButton({ App.flush(); menu = true }) { Text("⋮", style = MaterialTheme.typography.titleLarge) }
                     NoteMenu(id, menu, { menu = false }, onOpen)
@@ -425,7 +433,7 @@ private fun Editor(id: String, onClose: () -> Unit, onOpen: (String) -> Unit) {
     }) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             if (note?.locked == true) {
-                Text("This note is locked. Open it on your Mac or iPhone to read it.", Modifier.padding(16.dp))
+                Text(stringResource(R.string.note_locked), Modifier.padding(16.dp))
             } else {
                 // Raw Markdown, exactly as stored: what isn't typed over goes back unchanged.
                 BasicTextField(
@@ -434,7 +442,7 @@ private fun Editor(id: String, onClose: () -> Unit, onOpen: (String) -> Unit) {
                     textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
                     cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                     decorationBox = { inner ->
-                        if (text.isEmpty()) Text("Write in Markdown…", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (text.isEmpty()) Text(stringResource(R.string.write_markdown), color = MaterialTheme.colorScheme.onSurfaceVariant)
                         inner()
                     },
                 )
@@ -444,10 +452,10 @@ private fun Editor(id: String, onClose: () -> Unit, onOpen: (String) -> Unit) {
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("Delete this note?") },
-            text = { Text("It's deleted on your other devices too.") },
-            confirmButton = { TextButton({ confirmDelete = false; App.delete(id); onClose() }) { Text("Delete") } },
-            dismissButton = { TextButton({ confirmDelete = false }) { Text("Cancel") } },
+            title = { Text(stringResource(R.string.delete_note_question)) },
+            text = { Text(stringResource(R.string.deleted_everywhere)) },
+            confirmButton = { TextButton({ confirmDelete = false; App.delete(id); onClose() }) { Text(stringResource(R.string.delete)) } },
+            dismissButton = { TextButton({ confirmDelete = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 }

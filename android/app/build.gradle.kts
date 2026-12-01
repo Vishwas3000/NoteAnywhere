@@ -24,6 +24,8 @@ android {
     }
 
     buildFeatures { compose = true }
+    // Lists the languages in res/ for Android 13+'s per-app language setting (D92); English is res/values.
+    androidResources { generateLocaleConfig = true }
 }
 
 dependencies {
