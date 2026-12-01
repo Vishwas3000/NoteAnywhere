@@ -642,6 +642,25 @@ await checkAsync("imageURL shows noteimage: sources; one it can't fetch says why
   assert.equal(ed.getMarkdown().trim(), "![](noteimage:aa)\n\n![](noteimage:bb)\n\n![](https://example.com/c.png)");
 });
 
+check("an image's width rides in its alt text, as Obsidian writes it (D89)", () => {
+  roundTrip("![a cat|300](noteimage:aa)");
+  roundTrip("![a|b](https://example.com/c.png)"); // a pipe that isn't a width stays in the alt text
+  const img = mount("![a cat|300](noteimage:aa)").editor.view.dom.querySelector("img");
+  assert.equal(img.alt, "a cat");
+  assert.equal(img.style.width, "300px");
+});
+check("a tap or click on a shown image opens it (D89)", () => {
+  const opened = [];
+  const ed = mount("Text\n\n![](https://example.com/c.png)", { onOpenImage: (...args) => opened.push(args) });
+  const img = ed.editor.view.dom.querySelector("img");
+  img.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  assert.deepEqual(opened, [], "not before it has loaded");
+  Object.defineProperty(img, "naturalWidth", { value: 40 });
+  img.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  assert.deepEqual(opened.map(([src]) => src), ["https://example.com/c.png"]);
+  assert.equal(ed.getMarkdown().trim(), "Text\n\n![](https://example.com/c.png)");
+});
+
 // Pasted links: Link · Mention · Card.
 const MENTION_MD = 'See [Quick Start \\[React\\]](https://react.dev/learn "mention noteimage:ic1") today';
 const CARD_MD = "> [!bookmark] [Quick Start – React](https://react.dev/learn)\n> Welcome to the React docs!\n> ![](noteimage:ic1 \"icon\") ![](noteimage:im1)";

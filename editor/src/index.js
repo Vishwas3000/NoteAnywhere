@@ -688,12 +688,25 @@ const base64 = (file) => new Promise((resolve, reject) => {
  * and answers the note's source, "noteimage:<id>"; a copied web image keeps its bytes too, not a link that can break.
  * imageURL(src) => url | Promise<url> turns such a source into one this page can load (the browser asks the Mac app);
  * without it sources load as they are (the Mac and iPhone serve noteimage: themselves). An image that can't load
- * says so instead of vanishing.
+ * says so instead of vanishing. A tap or click on one calls onOpenImage(src, shownURL) (D89: Quick Look on the Mac
+ * and iPhone, a tab in the browser), and the handle on its corner resizes it. The width rides in the alt text, as
+ * Obsidian writes it: ![alt|300](src).
  */
-function images(getEditor, { onAddImage, imageURL, say }) {
+function images(getEditor, { onAddImage, imageURL, onOpenImage, say }) {
   const Shown = Image.extend({
-    addNodeView: () => ({ node }) => {
-      const img = document.createElement("img");
+    parseMarkdown: (token, helpers) => {
+      const [, alt, width] = /^(.*?)(?:\|(\d+))?$/s.exec(token.text ?? "");
+      return helpers.createNode("image", { src: token.href, title: token.title, alt, width: width ? Number(width) : null });
+    },
+    renderMarkdown: ({ attrs: { src, alt, title, width } }) =>
+      `![${alt ?? ""}${width ? `|${width}` : ""}](${src ?? ""}${title ? ` "${title}"` : ""})`,
+    addNodeView: () => ({ node, getPos, editor }) => {
+      const dom = document.createElement("div"), img = document.createElement("img"), handle = document.createElement("span");
+      dom.className = "mn-image";
+      dom.contentEditable = "false";
+      handle.className = "mn-image-handle";
+      handle.title = "Drag to resize";
+      dom.append(img, handle);
       img.onerror = () => {
         if (!img.getAttribute("src")) return;
         img.classList.add("mn-image-broken");
@@ -709,16 +722,49 @@ function images(getEditor, { onAddImage, imageURL, say }) {
           (url) => { if (node.attrs.src === src) img.src = url; },
           (e) => { if (node.attrs.src === src) { img.classList.add("mn-image-broken"); img.alt = e.message; } });
       };
+      const size = () => { img.style.width = node.attrs.width ? `${node.attrs.width}px` : ""; };
       show();
+      size();
+      if (onOpenImage) img.style.cursor = "zoom-in";
+      const open = () => { if (img.naturalWidth) onOpenImage?.(node.attrs.src, img.currentSrc); };
+      img.addEventListener("click", open);
+      // A finger opens it on lifting, before the browser's click would focus the note: no keyboard on the iPhone.
+      let tap;
+      img.addEventListener("touchstart", (e) => { tap = e.touches.length === 1 && [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true });
+      img.addEventListener("touchmove", (e) => { if (tap && Math.hypot(e.touches[0].clientX - tap[0], e.touches[0].clientY - tap[1]) > 10) tap = false; }, { passive: true });
+      img.addEventListener("touchend", (e) => { if (tap && onOpenImage && img.naturalWidth) { e.preventDefault(); open(); } });
+      // Mouse, trackpad, pen or finger. The image keeps its shape; the CSS keeps it within the note's width.
+      handle.addEventListener("pointerdown", (down) => {
+        if (!editor.isEditable) return;
+        down.preventDefault();
+        handle.setPointerCapture(down.pointerId);
+        const start = img.getBoundingClientRect().width;
+        const move = (e) => { img.style.width = `${Math.max(48, Math.round(start + e.clientX - down.clientX))}px`; };
+        const end = () => {
+          handle.removeEventListener("pointermove", move);
+          handle.removeEventListener("pointerup", end);
+          handle.removeEventListener("pointercancel", end);
+          const pos = getPos(), width = Math.round(img.getBoundingClientRect().width);
+          if (typeof pos !== "number" || width === node.attrs.width) return size();
+          editor.view.dispatch(editor.state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, width }));
+        };
+        handle.addEventListener("pointermove", move);
+        handle.addEventListener("pointerup", end);
+        handle.addEventListener("pointercancel", end);
+      });
       return {
-        dom: img,
+        dom,
         update: (next) => {
           if (next.type !== node.type) return false;
           const changed = next.attrs.src !== node.attrs.src || next.attrs.alt !== node.attrs.alt;
           node = next;
           if (changed) show();
+          size();
           return true;
         },
+        // A click opens the image rather than selecting it, where the next key typed would replace it. The handle is
+        // this view's own. Drags still reach ProseMirror, which moves the image.
+        stopEvent: (event) => event.target === handle || (!!onOpenImage && event.type === "mousedown"),
       };
     },
   });
@@ -1479,15 +1525,15 @@ const LINK_ICON = icon('<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.0
  * Apple Intelligence edits (see AI_ACTIONS); the host runs the model, the editor applies the result as one undoable step.
  * datePattern ("dd/MM/yyyy", …) shows date chips that way; the Markdown keeps "@yyyy-mm-dd".
  * onAddPage / onFindNotes add "Add page" and "Link to a note…" on highlighted text (see selectionMenu); onNotePreview(id)
- * => Promise<{title, preview}> shows a card when hovering a note link. onAddImage / imageURL: pasted and dropped images
- * (see images). onLinkPreview(url) => Promise<{title, description, icon, image}>: the menu on a pasted link (see
+ * => Promise<{title, preview}> shows a card when hovering a note link. onAddImage / imageURL / onOpenImage: pasted and
+ * dropped images, and a tap on one (see images). onLinkPreview(url) => Promise<{title, description, icon, image}>: the menu on a pasted link (see
  * linkPreviews). onFindTags(query) => Promise<[{tag, count}]>: every tag in use, most used first, for the "#" menu
  * (see tagMenu); without it there's no menu. toolbar: true shows the formatting row above the note; "selection" shows
  * Bold, Italic, Strike, Code and Link on highlighted text instead (the Mac window, D84); false shows neither.
  */
 export function mount(element, { markdown = "", placeholder = "Write a note…", onChange, onLinkNote, toolbar = true,
   fontSize, titleLine = false, onHeight, onAI, onTag, onDate, datePattern, onAddPage, onFindNotes, onNotePreview, onAddImage, imageURL, onLinkPreview,
-  onFindTags, tapTags = false } = {}) {
+  onFindTags, tapTags = false, onOpenImage } = {}) {
   const root = document.createElement("div");
   root.className = "mn-editor" + (titleLine ? " mn-title-line" : "");
   if (fontSize) root.style.setProperty("--mn-font-size", `${fontSize}px`);
@@ -1585,7 +1631,7 @@ export function mount(element, { markdown = "", placeholder = "Write a note…",
       TaskList,
       TaskItem.configure({ nested: true }),
       TableKit.configure({ table: { resizable: false } }),
-      ...images(() => editor, { onAddImage, imageURL, say }),
+      ...images(() => editor, { onAddImage, imageURL, onOpenImage, say }),
       ...linkPreviews(() => editor, { onLinkPreview, imageURL, say }),
       Placeholder.configure({ placeholder }),
       Markdown,

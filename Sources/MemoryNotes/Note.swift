@@ -1,5 +1,6 @@
 import Foundation
 import SQLite3
+import UniformTypeIdentifiers
 import notify
 
 struct Note: Codable, Identifiable, Hashable {
@@ -475,6 +476,16 @@ enum NoteStore {
         try data.write(to: imagesDir.appendingPathComponent(id), options: .atomic)
         try transaction { try run("INSERT INTO images (id, type, created_at) VALUES (?, ?, ?)", [id, type, Date().timeIntervalSince1970 * 1000]) }
         return id
+    }
+
+    /// A note's image as a file named by its type, for Quick Look (D89), which goes by the name: a copy in the
+    /// temporary folder. nil for a source that isn't noteimage:<id>, or an image this device doesn't have.
+    static func imageFile(_ src: String) -> URL? {
+        guard src.hasPrefix(imageScheme + ":"), case let id = String(src.dropFirst(imageScheme.count + 1)), let image = image(id),
+              let ext = UTType(mimeType: image.type)?.preferredFilenameExtension else { return nil }
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("Images/\(id)/Image.\(ext)")
+        try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        return (try? image.data.write(to: file, options: .atomic)) == nil ? nil : file
     }
 
     /// nil when the id is unknown, or its bytes haven't arrived from another device yet.

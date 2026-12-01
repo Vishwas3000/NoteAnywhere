@@ -359,6 +359,7 @@ function noteRow(note) {
       return r.src;
     }),
     imageURL,
+    onOpenImage: (src, url) => window.open(url, "_blank", "noopener"),  // a click shows it full size in a tab (D89)
     // The Mac app fetches a pasted link's page (no extra site permissions here) and keeps its pictures as note images.
     onLinkPreview: (url) => send({ op: "linkPreview", url }).then((r) => {
       if (!r.ok) throw new Error(r.error);

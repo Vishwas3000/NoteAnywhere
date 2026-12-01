@@ -82,6 +82,16 @@
 .mn-content hr { border: none; border-top: 1px solid var(--mn-line); margin: 1em 0; }
 .mn-content a { color: var(--mn-link); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--mn-link) 40%, transparent); cursor: pointer; }
 .mn-content img { max-width: 100%; height: auto; border-radius: 8px; }
+/* D89: an image hugs its picture, so the resize handle sits on its corner: shown on hover, always on a touch screen. */
+.mn-content .mn-image { position: relative; width: fit-content; max-width: 100%; margin: 0 0 0.5em; }
+.mn-content .mn-image img { display: block; }
+.mn-image-handle { position: absolute; right: -8px; bottom: -8px; width: 28px; height: 28px; cursor: nwse-resize;
+  touch-action: none; opacity: 0; transition: opacity 0.15s; }
+.mn-image-handle::after { content: ""; position: absolute; right: 8px; bottom: 8px; width: 10px; height: 10px;
+  border-radius: 3px; background: #fff; border: 1px solid rgba(0, 0, 0, 0.3); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
+.mn-image:hover .mn-image-handle, .mn-image-handle:active { opacity: 1; }
+@media (hover: none) { .mn-image-handle { opacity: 1; } }
+.mn-content[contenteditable="false"] .mn-image-handle { display: none; }
 /* An image that can't load shows its reason in a dashed box instead of vanishing. */
 .mn-content img.mn-image-broken { display: inline-block; min-width: 160px; padding: 10px 12px; border: 1px dashed var(--mn-line);
   color: var(--mn-muted); font-size: 0.9em; }

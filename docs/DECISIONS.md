@@ -1129,3 +1129,30 @@ Made by the subagent that wrote the extension:
 - **Checked:** `editor/test.js` 74 (6 new). The Mac page (`app/editor.html`, the main window's options) in Playwright's
   Chromium and WebKit: real ⌘⇧↑/↓ presses and handle drags, 16/16 (13 fail on the old bundle).
 - **Status:** Done.
+
+## D89 — Images: drag the corner to resize, tap or click to open (2026-12-01)
+
+- **Asked:** "for the images i cant resize the images rn" and "if i tap on the image it should zoom it". Chosen when
+  asked: a tap opens the image; a handle on its corner resizes it.
+- **Decision:** in the shared editor (`images` in `editor/src/index.js`), each image has a handle on its bottom-right
+  corner, shown on hover and always on touch screens. Dragging it with a mouse, trackpad, pen or finger (pointer
+  events) sets the width, keeping the shape, between 48 px and the note's width, as one undo step. The width rides in
+  the alt text as Obsidian writes it, `![alt|300](src)`, so the Markdown stays portable; an image without one shows at
+  its natural size, as before. A tap or click calls the host's `onOpenImage`: the Mac and iPhone apps show a note's
+  image in Quick Look (`.quickLookPreview`, given a copy named `Image.<ext>` in the temporary folder, since Quick Look
+  goes by the name: `NoteStore.imageFile`) and open a web image in the browser; the extension opens it full size in a
+  new tab. A click no longer selects the image, where the next key typed would replace it. A finger opens it on
+  lifting, before the browser's click would focus the note, so no keyboard comes up on the iPhone. Dragging the image
+  itself still moves it. TipTap's own resizable image wasn't used: it never saves a touch resize (it ends a resize on
+  mouseup only).
+- **Checked:** `editor/test.js` 76 (2 new). The Mac and iPhone page (`app/editor.html`) in Playwright's Chromium and
+  WebKit with real mouse and touch input: the handle hides until hover and shows on touch screens; a corner drag
+  resizes by the distance dragged and saves `|width`; past the edge it stops at the note's width; undo restores the
+  last width; a click or tap opens the image without selecting it or focusing the note; a finger drag on the handle
+  resizes (Chromium, real touch input); dragging the image still moves it, as on main. A page mounted like the
+  extension opens the blob: image in a new tab (Chromium and WebKit). `ImageSchemeTests`: in a WKWebView with the real
+  page, a click on a saved image sends `openImage` with its noteimage: source, and `imageFile` returns `Image.png`
+  with its bytes. `swift test`: 70 pass; the iPhone app builds for the simulator.
+- **Not checked:** Quick Look itself appearing (it would show on this Mac's screen), in particular from the floating
+  panel, which never activates the app; the extension inside its real frame.
+- **Status:** Done; to try in a dev build.
