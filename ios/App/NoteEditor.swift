@@ -1,3 +1,4 @@
+import QuickLook
 import SwiftUI
 import WebKit
 
@@ -8,6 +9,7 @@ struct NoteEditor: View {
     var openNote: (String) -> Void = { _ in }
     @ObservedObject private var model = NotesModel.shared
     @AppStorage(DateStyle.key) private var dateFormat = ""
+    @State private var openedImage: URL?  // a picture tapped in the note (D89), shown in Quick Look
 
     static let editorDir = Bundle.main.resourceURL?.appendingPathComponent("editor")
 
@@ -19,11 +21,12 @@ struct NoteEditor: View {
                           // tapTags: no ⌘ to click with; pages: "Add page" / "Link to a note…" on highlighted text, like the Mac
                           options: ["toolbar": true, "fontSize": fontSize, "titleLine": true, "datePattern": DateStyle.pattern,
                                     "tapTags": true, "pages": true],
-                          openNote: openNote)
+                          openNote: openNote, openImage: { openedImage = $0 })
                 .id("\(noteID)/\(dateFormat)")  // a fresh editor per note keeps undo history per note; new date format redraws
                 // The web view makes room for the keyboard itself; SwiftUI shrinking it as well left iOS's find bar
                 // scrolling its match out of sight.
                 .ignoresSafeArea(.keyboard)
+                .quickLookPreview($openedImage)
         } else {
             TextEditor(text: model.binding(noteID, \.text)).font(.body).padding(.horizontal)
         }
@@ -36,6 +39,7 @@ private struct EditorWebView: UIViewRepresentable {
     @Binding var markdown: String
     let options: [String: Any]
     let openNote: (String) -> Void
+    let openImage: (URL) -> Void
 
     /// iPhone-only styling on top of the shared page: side margins, no text inflation on rotation, one scrolling row
     /// of finger-sized toolbar buttons, a ✨ button and a block handle that are always visible (both are hover UI; the handle sits
@@ -186,6 +190,10 @@ private struct EditorWebView: UIViewRepresentable {
                 if let tag = body["tag"] as? String { NotesModel.shared.searchRequest = "#" + tag }
             case "openNote":
                 if let id = body["id"] as? String { parent.openNote(id.lowercased()) }
+            case "openImage":  // a tap on a picture (D89): the note's own in Quick Look, a web one in Safari
+                guard let src = body["src"] as? String else { return }
+                if let file = NoteStore.imageFile(src) { parent.openImage(file) }
+                else if let url = URL(string: src), ["http", "https"].contains(url.scheme) { UIApplication.shared.open(url) }
             default:
                 break
             }

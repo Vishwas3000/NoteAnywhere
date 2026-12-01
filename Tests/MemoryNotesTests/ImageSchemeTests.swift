@@ -12,8 +12,11 @@ import WebKit
 
     final class Bridge: NSObject, WKScriptMessageHandler {
         var ready = false
+        var opened: [String] = []  // the sources of openImage messages
         func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {
-            if (m.body as? [String: Any])?["type"] as? String == "ready" { ready = true }
+            let body = m.body as? [String: Any]
+            if body?["type"] as? String == "ready" { ready = true }
+            if body?["type"] as? String == "openImage", let src = body?["src"] as? String { opened.append(src) }
         }
     }
 
@@ -44,5 +47,15 @@ import WebKit
             if shown != "0 " { break }
         }
         #expect(shown == "2 ")
+
+        // A click opens it (D89): the page names the image, and Quick Look gets a copy named by its type.
+        _ = try await web.evaluateJavaScript("document.querySelector('.mn-image img').click(), 0")
+        for _ in 0..<20 where bridge.opened.isEmpty { try await Task.sleep(for: .milliseconds(50)) }
+        #expect(bridge.opened == ["noteimage:\(id)"])
+        let file = try #require(NoteStore.imageFile("noteimage:\(id)"))
+        #expect(file.lastPathComponent == "Image.png")
+        #expect(try Data(contentsOf: file) == png)
+        #expect(NoteStore.imageFile("https://example.com/a.png") == nil)
+        #expect(NoteStore.imageFile("noteimage:../../etc") == nil)
     }
 }

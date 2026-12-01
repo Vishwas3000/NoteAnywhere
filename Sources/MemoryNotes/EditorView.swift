@@ -1,3 +1,4 @@
+import QuickLook
 import SwiftUI
 import WebKit
 
@@ -17,6 +18,7 @@ struct NoteEditor: View {
     @ObservedObject private var model = NotesModel.shared
     @ObservedObject private var lock = LockSession.shared
     @State private var contentHeight: CGFloat = 0
+    @State private var openedImage: URL?  // a picture clicked in the note (D89), shown in Quick Look
     @AppStorage(DateStyle.key) private var dateFormat = ""
 
     static let editorDir = Bundle.main.resourceURL?.appendingPathComponent("editor")
@@ -28,11 +30,12 @@ struct NoteEditor: View {
             EditorWebView(dir: dir, noteID: noteID, markdown: model.textBinding(noteID),
                           options: ["toolbar": toolbar ? "selection" as Any : false, "fontSize": fontSize, "titleLine": titleLine,
                                     "page": fit == nil, "datePattern": DateStyle.pattern, "pages": true],
-                          showMainWindow: showMainWindow, openLink: openLink,
+                          showMainWindow: showMainWindow, openLink: openLink, openImage: { openedImage = $0 },
                           focusIfEmpty: focusIfEmpty,
                           passesScroll: fit.map { contentHeight <= $0.upperBound } ?? false) { contentHeight = $0 }
                 .id("\(noteID)/\(dateFormat)")  // a fresh editor per note keeps undo history per note; new date format redraws
                 .frame(height: fit.map { min(max(contentHeight, $0.lowerBound), $0.upperBound) })
+                .quickLookPreview($openedImage)
         } else {
             TextEditor(text: model.textBinding(noteID)).font(.body)
         }
@@ -65,6 +68,7 @@ private struct EditorWebView: NSViewRepresentable {
     let options: [String: Any]
     let showMainWindow: (() -> Void)?
     let openLink: ((String) -> Void)?
+    let openImage: (URL) -> Void
     let focusIfEmpty: Bool
     let passesScroll: Bool
     let onHeight: (CGFloat) -> Void
@@ -220,6 +224,11 @@ private struct EditorWebView: NSViewRepresentable {
             case "openNote":
                 guard let id = (body["id"] as? String)?.lowercased() else { return }
                 if let openLink = parent.openLink { openLink(id) } else { NotesModel.shared.openRequest = id }
+            case "openImage":  // a click on a picture (D89): the note's own in Quick Look, a web one in the browser
+                guard let src = body["src"] as? String else { return }
+                if let file = NoteStore.imageFile(src) { parent.openImage(file) }
+                else if let url = URL(string: src), ["http", "https"].contains(url.scheme) { NSWorkspace.shared.open(url) }
+                else { NSSound.beep() }  // not on this Mac yet
             default:
                 break
             }
