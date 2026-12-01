@@ -4,7 +4,10 @@ import SwiftUI
 /// What's planned and what was edited when: month / week / day views over the notes' dated lines (tasks first)
 /// and their daily snapshots.
 struct CalendarView: View {
-    enum Mode: String, CaseIterable { case day = "Day", week = "Week", month = "Month" }
+    enum Mode: String, CaseIterable {
+        case day = "Day", week = "Week", month = "Month"
+        var title: String { self == .day ? String(localized: "Day") : self == .week ? String(localized: "Week") : String(localized: "Month") }
+    }
 
     @ObservedObject private var model = NotesModel.shared
     @State private var mode = Mode.month
@@ -55,7 +58,7 @@ struct CalendarView: View {
             }
             ToolbarItemGroup {
                 Picker("View", selection: $mode) {
-                    ForEach(Mode.allCases, id: \.self) { Text($0.rawValue) }
+                    ForEach(Mode.allCases, id: \.self) { Text($0.title) }
                 }
                 .pickerStyle(.segmented)
                 .help("Day, week or month")
@@ -347,7 +350,7 @@ struct CalendarView: View {
         var seen = Set<String>()
         return model.snapshots.reversed().compactMap { s -> (key: String, title: String, note: Note)? in
             guard seen.insert(sourceKey(s.note)).inserted else { return nil }
-            return (sourceKey(s.note), s.note.hasSource ? s.note.source : "Notes Without a Source", s.note)
+            return (sourceKey(s.note), s.note.hasSource ? s.note.source : String(localized: "Notes Without a Source"), s.note)
         }
         .sorted { $0.title < $1.title }
     }

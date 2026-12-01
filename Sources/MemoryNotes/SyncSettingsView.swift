@@ -70,7 +70,7 @@ struct SyncSettingsView: View {
                         if sync.vault == .ready {  // before the passphrase there's nothing to sync, so no dead button
                             LabeledContent("Last synced") {
                                 if sync.busy { ProgressView().controlSize(.small) }
-                                else { Text(sync.lastSynced.map { $0.formatted(.relative(presentation: .named)) } ?? "Not yet") }
+                                else { Text(sync.lastSynced.map { $0.formatted(.relative(presentation: .named)) } ?? String(localized: "Not yet")) }
                             }
                             Button("Sync Now") { sync.syncNow() }.disabled(sync.busy)
                         }
@@ -155,8 +155,8 @@ struct SyncSettingsView: View {
     private var passphraseHint: String? {
         let missing = 8 - passphrase.count
         if passphrase.isEmpty { return nil }
-        if missing > 0 { return missing == 1 ? "1 more character to go." : "\(missing) more characters to go." }
-        if !confirm.isEmpty, confirm != passphrase { return "The two passphrases don't match yet." }
+        if missing > 0 { return missing == 1 ? String(localized: "1 more character to go.") : String(localized: "\(missing) more characters to go.") }
+        if !confirm.isEmpty, confirm != passphrase { return String(localized: "The two passphrases don't match yet.") }
         return nil
     }
 

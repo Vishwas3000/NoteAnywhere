@@ -23,16 +23,16 @@ struct NotesListView: View {
                 if searching {
                     if !hits.isEmpty {
                         // The live note, so a result follows edits made after the search.
-                        Section { ForEach(hits, id: \.note.id) { row(model.note($0.note.id) ?? $0.note) } } header: { header("Results") }
+                        Section { ForEach(hits, id: \.note.id) { row(model.note($0.note.id) ?? $0.note) } } header: { header(Text("Results")) }
                     }
                 } else {
                     let shown = model.notes.filter(isShown)
                     let pinned = shown.filter(\.pinned).sorted { $0.updatedAt > $1.updatedAt }
                     if !pinned.isEmpty {
-                        Section { ForEach(pinned) { row($0) } } header: { header("Pinned") }
+                        Section { ForEach(pinned) { row($0) } } header: { header(Text("Pinned")) }
                     }
                     ForEach(NoteDates.sections(shown.filter { !$0.pinned })) { section in
-                        Section { ForEach(section.notes) { row($0) } } header: { header(section.title) }
+                        Section { ForEach(section.notes) { row($0) } } header: { header(Text(section.title)) }
                     }
                 }
             }
@@ -117,7 +117,7 @@ struct NotesListView: View {
     }
 
     private var title: String {
-        folder == Self.starred ? "Starred" : model.folders.first { $0.id == folder }?.name ?? "Notes"
+        folder == Self.starred ? String(localized: "Starred") : model.folders.first { $0.id == folder }?.name ?? String(localized: "Notes")
     }
 
     /// What the list shows (all notes, the starred ones or a folder), the folder's Rename and Delete, and every #tag.
@@ -160,8 +160,8 @@ struct NotesListView: View {
     }
 
     /// Bold, sentence-case headers like Notes, instead of the list's small grey ones.
-    private func header(_ title: String) -> some View {
-        Text(title).font(.title3.bold()).foregroundStyle(Color.primary).textCase(nil)
+    private func header(_ title: Text) -> some View {
+        title.font(.title3.bold()).foregroundStyle(Color.primary).textCase(nil)
     }
 
     private func row(_ note: Note) -> some View {
@@ -209,7 +209,7 @@ struct NoteRow: View {
                 Text(note.title).font(.headline).lineLimit(1)
                 if note.starred { Image(systemName: "star.fill").font(.caption).foregroundStyle(.yellow).accessibilityLabel("Starred") }
             }
-            (Text(date) + Text("  ") + Text(note.preview.isEmpty ? "No additional text" : note.preview).foregroundStyle(.secondary))
+            (Text(date) + Text("  ") + (note.preview.isEmpty ? Text("No additional text") : Text(note.preview)).foregroundStyle(.secondary))
                 .font(.subheadline)
                 .lineLimit(1)
             if note.hasSource {

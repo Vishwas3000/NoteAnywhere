@@ -59,7 +59,7 @@ final class ShareDraft: ObservableObject {
             try NoteStore.save(Note(kind: .url, target: target, label: title.isEmpty ? target : title, text: text))
             return true
         } catch {
-            self.error = "Couldn't save the note: \(error)"
+            self.error = String(localized: "Couldn't save the note: \(error.localizedDescription)")
             return false
         }
     }

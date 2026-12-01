@@ -23,10 +23,10 @@ enum NoteDates {
         var sections: [Section] = []
         for note in notes.sorted(by: { $0.updatedAt > $1.updatedAt }) {
             let title = switch days(note.edited, before: now, calendar) {
-            case ...0: "Today"
-            case 1: "Yesterday"
-            case ...7: "Previous 7 Days"
-            case ...30: "Previous 30 Days"
+            case ...0: String(localized: "Today")
+            case 1: String(localized: "Yesterday")
+            case ...7: String(localized: "Previous 7 Days")
+            case ...30: String(localized: "Previous 30 Days")
             default: note.edited.formatted(style(calendar).month(.wide).year())
             }
             if sections.last?.title == title {
@@ -77,5 +77,6 @@ struct DateFormatPicker: View {
         }
     }
 
-    private static let order = ["dd/MM/yyyy": "Day/Month/Year", "MM/dd/yyyy": "Month/Day/Year", "yyyy-MM-dd": "Year-Month-Day"]
+    private static let order = ["dd/MM/yyyy": String(localized: "Day/Month/Year"), "MM/dd/yyyy": String(localized: "Month/Day/Year"),
+                                      "yyyy-MM-dd": String(localized: "Year-Month-Day")]
 }

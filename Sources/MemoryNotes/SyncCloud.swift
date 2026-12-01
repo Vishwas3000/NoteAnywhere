@@ -110,7 +110,7 @@ final class CloudSync: ObservableObject {
         await perform {
             if let problem = fields["error_description"] { throw Failure(errorDescription: problem.replacingOccurrences(of: "+", with: " ")) }
             guard let access = fields["access_token"], let refresh = fields["refresh_token"] else {
-                throw Failure(errorDescription: "That sign-in link didn't work. Send a new one.")
+                throw Failure(errorDescription: String(localized: "That sign-in link didn't work. Send a new one."))
             }
             var request = URLRequest(url: URL(string: "auth/v1/user", relativeTo: Self.projectURL)!)
             request.setValue("Bearer \(access)", forHTTPHeaderField: "Authorization")
@@ -170,7 +170,7 @@ final class CloudSync: ObservableObject {
                                     upsert: false)
             } catch {
                 self.vault = .enter
-                throw Failure(errorDescription: "Another device already set a sync passphrase. Enter that one.")
+                throw Failure(errorDescription: String(localized: "Another device already set a sync passphrase. Enter that one."))
             }
             self.unlocked(key)
         }
@@ -182,9 +182,9 @@ final class CloudSync: ObservableObject {
             let data = try await self.rest("vaults?select=salt,wrapped", method: "GET")
             guard let row = (try JSONSerialization.jsonObject(with: data) as? [[String: String]])?.first,
                   let salt = row["salt"].flatMap({ Data(base64Encoded: $0) }),
-                  let wrapped = row["wrapped"].flatMap({ Data(base64Encoded: $0) }) else { throw Failure(errorDescription: "No vault yet.") }
+                  let wrapped = row["wrapped"].flatMap({ Data(base64Encoded: $0) }) else { throw Failure(errorDescription: String(localized: "No vault yet.")) }
             guard let raw = try? AES.GCM.open(AES.GCM.SealedBox(combined: wrapped), using: NoteLock.key(passphrase, salt)) else {
-                throw Failure(errorDescription: "That passphrase doesn't open your synced notes.")
+                throw Failure(errorDescription: String(localized: "That passphrase doesn't open your synced notes."))
             }
             self.unlocked(SymmetricKey(data: raw))
         }
@@ -218,7 +218,7 @@ final class CloudSync: ObservableObject {
                     do { try await self.pullImages() } catch { imageError = imageError ?? error }
                 }
                 self.lastSynced = Date()
-                if let imageError { throw Failure(errorDescription: "Images didn't sync: \(imageError.localizedDescription)") }
+                if let imageError { throw Failure(errorDescription: String(localized: "Images didn't sync: \(imageError.localizedDescription)")) }
             }
             running = false
             if let again = rerun { rerun = nil; sync(pull: again) }
@@ -280,7 +280,7 @@ final class CloudSync: ObservableObject {
             let images = NoteStore.dirtyImages()
             for image in images {
                 guard let bytes = NoteStore.image(image.id)?.data else {
-                    throw Failure(errorDescription: "Image \(image.id) is missing from this device.")
+                    throw Failure(errorDescription: String(localized: "Image \(image.id) is missing from this device."))
                 }
                 try await storage("\(user)/\(image.id)", upload: try SyncVault.seal(bytes, key))
             }
@@ -376,7 +376,7 @@ final class CloudSync: ObservableObject {
 
     /// A valid access token, refreshed a minute before it expires.
     private func accessToken() async throws -> String {
-        guard var session else { throw Failure(errorDescription: "Sign in to sync.") }
+        guard var session else { throw Failure(errorDescription: String(localized: "Sign in to sync.")) }
         if session.expiresAt - 60 < Date().timeIntervalSince1970 {
             session = try Session(try await auth("token", ["refresh_token": session.refreshToken],
                                                  query: "grant_type=refresh_token"))
@@ -400,7 +400,7 @@ enum SyncVault {
     static func open(_ text: String, _ key: SymmetricKey) throws -> String {
         guard text.hasPrefix(prefix), let data = Data(base64Encoded: String(text.dropFirst(prefix.count))),
               let plain = try? AES.GCM.open(AES.GCM.SealedBox(combined: data), using: key) else {
-            throw CloudSync.Failure(errorDescription: "A synced note can't be read with this passphrase.")
+            throw CloudSync.Failure(errorDescription: String(localized: "A synced note can't be read with this passphrase."))
         }
         return String(decoding: plain, as: UTF8.self)
     }
@@ -410,7 +410,7 @@ enum SyncVault {
 
     static func open(_ data: Data, _ key: SymmetricKey) throws -> Data {
         guard let plain = try? AES.GCM.open(AES.GCM.SealedBox(combined: data), using: key) else {
-            throw CloudSync.Failure(errorDescription: "A synced image can't be read with this passphrase.")
+            throw CloudSync.Failure(errorDescription: String(localized: "A synced image can't be read with this passphrase."))
         }
         return plain
     }
@@ -465,7 +465,7 @@ private struct Session: Codable {
     init(_ reply: [String: Any]) throws {
         guard let access = reply["access_token"] as? String, let refresh = reply["refresh_token"] as? String,
               let user = reply["user"] as? [String: Any], let id = user["id"] as? String else {
-            throw CloudSync.Failure(errorDescription: "That code didn't work. Check it, or send a new one.")
+            throw CloudSync.Failure(errorDescription: String(localized: "That code didn't work. Check it, or send a new one."))
         }
         accessToken = access
         refreshToken = refresh

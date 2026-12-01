@@ -18,7 +18,7 @@ enum NoteLock {
     static func seal(_ plaintext: String, password: String, reusing envelope: String? = nil) throws -> String {
         let salt = envelope.flatMap { try? parts($0).salt } ?? Data((0..<16).map { _ in UInt8.random(in: 0...255) })
         let box = try AES.GCM.seal(Data(plaintext.utf8), using: key(password, salt))
-        guard let combined = box.combined else { throw Failure(errorDescription: "Couldn't encrypt the note.") }
+        guard let combined = box.combined else { throw Failure(errorDescription: String(localized: "Couldn't encrypt the note.")) }
         return prefix + (salt + combined).base64EncodedString()
     }
 
@@ -28,13 +28,13 @@ enum NoteLock {
             let data = try AES.GCM.open(AES.GCM.SealedBox(combined: combined), using: key(password, salt))
             return String(decoding: data, as: UTF8.self)
         } catch {
-            throw Failure(errorDescription: "That password doesn't open this note.")
+            throw Failure(errorDescription: String(localized: "That password doesn't open this note."))
         }
     }
 
     private static func parts(_ envelope: String) throws -> (salt: Data, combined: Data) {
         guard envelope.hasPrefix(prefix), let data = Data(base64Encoded: String(envelope.dropFirst(prefix.count))),
-              data.count >= 16 + 12 + 16 else { throw Failure(errorDescription: "This locked note is damaged.") }  // salt, nonce, tag: an emptied note has no more
+              data.count >= 16 + 12 + 16 else { throw Failure(errorDescription: String(localized: "This locked note is damaged.")) }  // salt, nonce, tag: an emptied note has no more
         return (data.prefix(16), data.dropFirst(16))
     }
 
@@ -92,7 +92,7 @@ final class LockSession: ObservableObject {
     }
 
     func unlock(with password: String) throws {
-        let wrong = NoteLock.Failure(errorDescription: "Wrong password.")
+        let wrong = NoteLock.Failure(errorDescription: String(localized: "Wrong password."))
         if let check = NoteStore.syncValue("lock.check") {
             guard (try? NoteLock.open(check, password: password)) == Self.check else { throw wrong }
         } else if let envelope = NotesModel.shared.notes.first(where: \.locked)?.text {
@@ -100,7 +100,7 @@ final class LockSession: ObservableObject {
             guard (try? NoteLock.open(envelope, password: password)) != nil else { throw wrong }
             try? NoteStore.setSyncValue("lock.check", try NoteLock.seal(Self.check, password: password))
         } else {
-            throw NoteLock.Failure(errorDescription: "No note is locked yet.")
+            throw NoteLock.Failure(errorDescription: String(localized: "No note is locked yet."))
         }
         Keychain.save(password)
         self.password = password
@@ -111,7 +111,7 @@ final class LockSession: ObservableObject {
         let context = LAContext()
         let reason = "unlock your locked notes"
         _ = try await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)
-        guard let saved = Keychain.password() else { throw NoteLock.Failure(errorDescription: "Enter the notes password once on this device.") }
+        guard let saved = Keychain.password() else { throw NoteLock.Failure(errorDescription: String(localized: "Enter the notes password once on this device.")) }
         try unlock(with: saved)
     }
 

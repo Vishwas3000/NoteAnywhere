@@ -77,7 +77,7 @@ struct SearchResultsView: View {
                     NoteIcon(note: note, size: 24)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(note.title).font(.headline).lineLimit(1)
-                        Text(note.preview.isEmpty ? "No additional text" : note.preview)
+                        (note.preview.isEmpty ? Text("No additional text") : Text(note.preview))
                             .foregroundStyle(note.preview.isEmpty ? .tertiary : .secondary)
                             .lineLimit(1)
                         Text("\(note.source) · \(note.editedAgo)")
@@ -110,7 +110,9 @@ struct SearchResultsView: View {
 
 extension Note {
     /// "App · Xcode" / "Site · github.com"
-    var source: String { kind == .app ? "App · \(place)" : hasSource ? "Site · \(place)" : "Note" }
+    var source: String {
+        kind == .app ? String(localized: "App · \(place)") : hasSource ? String(localized: "Site · \(place)") : String(localized: "Note")
+    }
     /// "5 minutes ago", "yesterday"
     var editedAgo: String { edited.formatted(.relative(presentation: .named, unitsStyle: .wide)) }
 }
@@ -125,7 +127,7 @@ final class SearchPopup: NSObject, NSWindowDelegate {
             styleMask: [.titled, .fullSizeContentView, .nonactivatingPanel],
             backing: .buffered, defer: false)
         panel.makeFloating()
-        panel.title = "Search Notes"  // hidden, but VoiceOver announces it
+        panel.title = String(localized: "Search Notes")  // hidden, but VoiceOver announces it
         panel.standardWindowButton(.closeButton)?.isHidden = true  // Escape closes it; no greyed-out traffic lights
         panel.level = .floating
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
@@ -217,7 +219,7 @@ private struct SearchPopupView: View {
         .onAppear { focused = true }
     }
 
-    private func keyHint(_ key: String, _ action: String) -> some View {
+    private func keyHint(_ key: String, _ action: LocalizedStringKey) -> some View {
         HStack(spacing: 5) {
             Text(key)
                 .fontWeight(.medium)
