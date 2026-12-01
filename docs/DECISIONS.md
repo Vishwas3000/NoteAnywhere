@@ -1129,3 +1129,37 @@ Made by the subagent that wrote the extension:
 - **Checked:** `editor/test.js` 74 (6 new). The Mac page (`app/editor.html`, the main window's options) in Playwright's
   Chromium and WebKit: real ⌘⇧↑/↓ presses and handle drags, 16/16 (13 fail on the old bundle).
 - **Status:** Done.
+
+## D91 — The note editor and the browser extension in the same seven languages (2026-12-01)
+
+- **Asked:** the multi-language support of D90, for the rest of what the Mac and iPhone apps show: the shared note
+  editor (its toolbar, menus, find bar and date chips) and the browser extension's panel.
+- **Decision:** the editor has no platform of its own, so it carries small tables, `editor/src/locales/<lang>.json`,
+  keyed by the English text like the apps' catalog, and `t()` looks text up in the language its host passes to
+  `mount`: the Mac and iPhone apps their own interface language (`Bundle.main.preferredLocalizations`), so the editor
+  always matches the menus around it; the extension the browser's. English labels the code compares (block kinds,
+  toolbar names, ✨ actions) stay English in its data (`N()`) and are translated where shown; menus match a typed
+  word in either language. Typed syntax stays English (`@today`, `@jan7`, `/heading`). Weekday and month names,
+  date chips and the calendar pop-up come from `Intl` in that language, as DateFormatter writes them in the apps.
+  `editor/strings.js` lists the editor's text; the build writes `shortcuts.<lang>.json` for the Mac's Keyboard
+  Shortcuts window. The extension uses the browsers' own system: `_locales/<lang>/messages.json` with
+  `chrome.i18n` for its panel, its description and its toolbar tooltip (Chrome, Firefox and Safari read the same
+  files; the iPhone's Safari extension copies them). The iPhone's page hides the find button by a class now, not by
+  its English label.
+- **Translations:** the same per-language agents as D90, reusing the apps' wording; marked as needing review by a
+  native speaker (the JSON files carry no review state, so this note is the record).
+- **Also:** the "/" and "@" menus open for words in any script ("/Überschrift", "@明日"); shortcut keys written as
+  words ("Drag ⋮⋮", "⌘-click a date") are translated with the rest of the list.
+- **Checked:** `editor/test.js` 78 (4 new: every language has every editor string with its placeholders; an editor
+  mounted in German shows German labels, menus and date chips, and English stays the default; pt-PT and zh-CN find
+  their tables while zh-TW stays English; every extension language has every message with its `$1` values). The
+  Mac and iPhone page in WebKit (Japanese) and Chromium (German), with real typing: toolbar, date chips, the "/"
+  menu (English "/todo" still finds the to-do list), "@tom" offering Tomorrow in that language, the find bar's
+  count. The extension's panel in Chromium in German, with `chrome.*` answered by the test: buttons, search, the
+  note's "edited" stamp, date chips and the shortcuts list. `swift test` 70 pass; the iPhone app builds.
+- **Not checked:** the extension installed in a real Chrome, Firefox or Safari; the editor in the apps' own web
+  views in another language (it gets the same options as in the browser check).
+- **Found, not changed:** opening a note whose list ends it, or follows a line with no blank line between, makes the
+  editor write the note back normalized ("Termin\n- [ ] x" becomes "Termin\n\n- [ ] x\n\n"), so the note counts as
+  edited just by being opened. It happens on main too.
+- **Status:** Done; translations need review.

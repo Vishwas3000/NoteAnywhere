@@ -1,0 +1,110 @@
+{
+  "extDescription": {
+    "message": "跟随你所浏览内容的备忘录：你的 NoteAnywhere 备忘录会出现在它们所属的网站和网页上。"
+  },
+  "toggleNoteAnywhere": {
+    "message": "显示/隐藏 NoteAnywhere"
+  },
+  "installMac": {
+    "message": "安装 Mac 版 NoteAnywhere 并打开一次。"
+  },
+  "download": {
+    "message": "从 noteanywhere.app 下载"
+  },
+  "emptyReply": {
+    "message": "Mac App 返回了空回复"
+  },
+  "imageEmpty": {
+    "message": "返回的图像为空。"
+  },
+  "editedJustNow": {
+    "message": "刚刚编辑"
+  },
+  "editedMinutes": {
+    "message": "$1 分钟前编辑"
+  },
+  "editedAt": {
+    "message": "编辑于 $1"
+  },
+  "editedYesterday": {
+    "message": "昨天编辑"
+  },
+  "oneNoteOnPage": {
+    "message": "此网页上有 1 个备忘录"
+  },
+  "notesOnPage": {
+    "message": "此网页上有 $1 个备忘录"
+  },
+  "showNotes": {
+    "message": "显示备忘录"
+  },
+  "collapseNotes": {
+    "message": "收起备忘录"
+  },
+  "collapse": {
+    "message": "收起"
+  },
+  "expandPanel": {
+    "message": "展开面板"
+  },
+  "shrinkPanel": {
+    "message": "缩小面板"
+  },
+  "newNoteTitle": {
+    "message": "新建备忘录"
+  },
+  "appPlace": {
+    "message": "App · $1"
+  },
+  "sitePlace": {
+    "message": "网站 · $1"
+  },
+  "openPage": {
+    "message": "打开 $1：$2"
+  },
+  "delete": {
+    "message": "删除"
+  },
+  "deleteNote": {
+    "message": "删除备忘录"
+  },
+  "deleteNoteFor": {
+    "message": "删除 $1 的备忘录"
+  },
+  "deleteConfirm": {
+    "message": "确定删除？"
+  },
+  "dragToResize": {
+    "message": "拖移以调整大小"
+  },
+  "notes": {
+    "message": "备忘录"
+  },
+  "showFormattingToolbar": {
+    "message": "显示格式工具栏"
+  },
+  "formattingToolbar": {
+    "message": "格式工具栏"
+  },
+  "keyboardShortcuts": {
+    "message": "键盘快捷键"
+  },
+  "close": {
+    "message": "关闭"
+  },
+  "searchAllNotes": {
+    "message": "搜索所有备忘录"
+  },
+  "noNotesYet": {
+    "message": "此网页上还没有备忘录"
+  },
+  "comesBack": {
+    "message": "你在这里写下的任何内容，回来时都还在。"
+  },
+  "noMatchingNotes": {
+    "message": "没有匹配的备忘录"
+  },
+  "newNote": {
+    "message": "新建备忘录"
+  }
+}

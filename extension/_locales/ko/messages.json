@@ -1,0 +1,110 @@
+{
+  "extDescription": {
+    "message": "보고 있는 곳을 따라가는 메모: NoteAnywhere 메모를 해당 사이트와 페이지에 표시합니다."
+  },
+  "toggleNoteAnywhere": {
+    "message": "NoteAnywhere 보기/가리기"
+  },
+  "installMac": {
+    "message": "Mac용 NoteAnywhere를 설치하고 한 번 여십시오."
+  },
+  "download": {
+    "message": "noteanywhere.app에서 다운로드하십시오"
+  },
+  "emptyReply": {
+    "message": "Mac 앱에서 빈 응답을 받았습니다"
+  },
+  "imageEmpty": {
+    "message": "이미지가 비어 있습니다."
+  },
+  "editedJustNow": {
+    "message": "방금 편집됨"
+  },
+  "editedMinutes": {
+    "message": "$1분 전에 편집됨"
+  },
+  "editedAt": {
+    "message": "$1 편집됨"
+  },
+  "editedYesterday": {
+    "message": "어제 편집됨"
+  },
+  "oneNoteOnPage": {
+    "message": "이 페이지의 메모 1개"
+  },
+  "notesOnPage": {
+    "message": "이 페이지의 메모 $1개"
+  },
+  "showNotes": {
+    "message": "메모 보기"
+  },
+  "collapseNotes": {
+    "message": "메모 접기"
+  },
+  "collapse": {
+    "message": "접기"
+  },
+  "expandPanel": {
+    "message": "패널 확장"
+  },
+  "shrinkPanel": {
+    "message": "패널 축소"
+  },
+  "newNoteTitle": {
+    "message": "새로운 메모"
+  },
+  "appPlace": {
+    "message": "앱 · $1"
+  },
+  "sitePlace": {
+    "message": "사이트 · $1"
+  },
+  "openPage": {
+    "message": "$1 열기: $2"
+  },
+  "delete": {
+    "message": "삭제"
+  },
+  "deleteNote": {
+    "message": "메모 삭제"
+  },
+  "deleteNoteFor": {
+    "message": "$1 메모 삭제"
+  },
+  "deleteConfirm": {
+    "message": "삭제하겠습니까?"
+  },
+  "dragToResize": {
+    "message": "드래그하여 크기 조절"
+  },
+  "notes": {
+    "message": "메모"
+  },
+  "showFormattingToolbar": {
+    "message": "포맷 도구 막대 보기"
+  },
+  "formattingToolbar": {
+    "message": "포맷 도구 막대"
+  },
+  "keyboardShortcuts": {
+    "message": "키보드 단축키"
+  },
+  "close": {
+    "message": "닫기"
+  },
+  "searchAllNotes": {
+    "message": "모든 메모 검색"
+  },
+  "noNotesYet": {
+    "message": "이 페이지에 아직 메모가 없습니다"
+  },
+  "comesBack": {
+    "message": "여기에 작성한 내용은 다시 돌아왔을 때 그대로 있습니다."
+  },
+  "noMatchingNotes": {
+    "message": "일치하는 메모 없음"
+  },
+  "newNote": {
+    "message": "새로운 메모"
+  }
+}

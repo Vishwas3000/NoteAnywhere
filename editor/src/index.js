@@ -9,9 +9,10 @@ import { Placeholder } from "@tiptap/extensions";
 import { Markdown } from "@tiptap/markdown";
 import { BlockMath, InlineMath } from "@tiptap/extension-mathematics";
 import { shortcuts } from "./shortcuts.js";
+import { lang, N, setLanguage, t } from "./i18n.js";
 import "./style.css";
 
-export { shortcuts };
+export { setLanguage, shortcuts, t };
 
 // Stroke icons in a 24 px box; a few paths follow Lucide (ISC license).
 const icon = (paths) =>
@@ -21,21 +22,21 @@ const LINES = (x) => `<path d="M${x} 6h11M${x} 12h11M${x} 18h11"/>`;
 
 // [icon, name, command, active state]; null starts a new group.
 const TOOLBAR = [
-  [text("B", "font-weight:700"), "Bold", (c) => c.toggleBold(), "bold"],
-  [text("I", "font-style:italic;font-family:Georgia,serif"), "Italic", (c) => c.toggleItalic(), "italic"],
-  [text("S", "text-decoration:line-through"), "Strikethrough", (c) => c.toggleStrike(), "strike"],
-  [icon('<path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/>'), "Inline code", (c) => c.toggleCode(), "code"],
+  [text("B", "font-weight:700"), N("Bold"), (c) => c.toggleBold(), "bold"],
+  [text("I", "font-style:italic;font-family:Georgia,serif"), N("Italic"), (c) => c.toggleItalic(), "italic"],
+  [text("S", "text-decoration:line-through"), N("Strikethrough"), (c) => c.toggleStrike(), "strike"],
+  [icon('<path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/>'), N("Inline code"), (c) => c.toggleCode(), "code"],
   null,
-  [text("H1"), "Heading 1", (c) => c.toggleHeading({ level: 1 }), ["heading", { level: 1 }]],
-  [text("H2"), "Heading 2", (c) => c.toggleHeading({ level: 2 }), ["heading", { level: 2 }]],
+  [text("H1"), N("Heading 1"), (c) => c.toggleHeading({ level: 1 }), ["heading", { level: 1 }]],
+  [text("H2"), N("Heading 2"), (c) => c.toggleHeading({ level: 2 }), ["heading", { level: 2 }]],
   null,
   [icon(LINES(9) + '<circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>'),
-    "Bullet list", (c) => c.toggleBulletList(), "bulletList"],
-  [icon(LINES(10) + '<path d="M4 4h1v5M4 9h2M6 19H4c0-1 2-2 2-3s-1-1.5-2-1"/>'), "Numbered list", (c) => c.toggleOrderedList(), "orderedList"],
-  [icon('<rect x="3" y="4" width="6" height="6" rx="1.5"/><path d="m3 17 2 2 4-4M13 7h8M13 17h8"/>'), "Checklist", (c) => c.toggleTaskList(), "taskList"],
-  [icon('<path d="M17 6H3M21 12H8M21 18H8M3 12v6"/>'), "Quote", (c) => c.toggleBlockquote(), "blockquote"],
+    N("Bullet list"), (c) => c.toggleBulletList(), "bulletList"],
+  [icon(LINES(10) + '<path d="M4 4h1v5M4 9h2M6 19H4c0-1 2-2 2-3s-1-1.5-2-1"/>'), N("Numbered list"), (c) => c.toggleOrderedList(), "orderedList"],
+  [icon('<rect x="3" y="4" width="6" height="6" rx="1.5"/><path d="m3 17 2 2 4-4M13 7h8M13 17h8"/>'), N("Checklist"), (c) => c.toggleTaskList(), "taskList"],
+  [icon('<path d="M17 6H3M21 12H8M21 18H8M3 12v6"/>'), N("Quote"), (c) => c.toggleBlockquote(), "blockquote"],
   null,
-  [icon('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M12 3v18"/>'), "Insert table",
+  [icon('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M12 3v18"/>'), N("Insert table"),
     (c) => c.insertTable({ rows: 3, cols: 3, withHeaderRow: true }), "table"],
 ];
 // Blocks you can drag or move, like Notion: a list item (checklist items too) or else a top-level block.
@@ -107,7 +108,7 @@ function dragHandle() {
 
 // Blocks whose kind the handle's menu can change; the rest (tables, pictures, lines, maths) only duplicate or delete.
 const TURNABLE = new Set(["paragraph", "heading", "codeBlock", "blockquote", ...ITEMS]);
-const LISTS = { bulletList: "Bulleted list", orderedList: "Numbered list", taskList: "To-do list" };
+const LISTS = { bulletList: N("Bulleted list"), orderedList: N("Numbered list"), taskList: N("To-do list") };
 
 /**
  * What right-clicking a block's ⋮⋮ handle offers: turn it into another kind of block (its own kind is checked),
@@ -132,12 +133,12 @@ export function blockActions(editor, pos) {
     option.run(chain).run();
   };
   const turnInto = TURNABLE.has(node.type.name)
-    ? SLASH_COMMANDS.slice(0, 9).map((o) => ({ label: o.label, hint: o.label === kind ? "✓" : "", words: o.words, run: turn(o) })).concat(null)
+    ? SLASH_COMMANDS.slice(0, 9).map((o) => ({ label: t(o.label), hint: o.label === kind ? "✓" : "", words: o.words, run: turn(o) })).concat(null)
     : [];
   return [
     ...turnInto,
-    { label: "Duplicate", hint: "", words: ["copy", "clone"], run: () => editor.chain().focus().insertContentAt(pos + node.nodeSize, node.toJSON()).run() },
-    { label: "Delete", hint: "", words: ["remove", "trash"], run: () => { editor.view.dispatch(editor.state.tr.deleteRange(pos, pos + node.nodeSize)); editor.view.focus(); } },
+    { label: t("Duplicate"), hint: "", words: ["duplicate", "copy", "clone"], run: () => editor.chain().focus().insertContentAt(pos + node.nodeSize, node.toJSON()).run() },
+    { label: t("Delete"), hint: "", words: ["delete", "remove", "trash"], run: () => { editor.view.dispatch(editor.state.tr.deleteRange(pos, pos + node.nodeSize)); editor.view.focus(); } },
   ];
 }
 
@@ -150,7 +151,7 @@ export function matchActions(actions, query) {
 
 function dragHandleView(view, editor) {
   const handle = Object.assign(document.createElement("div"), { className: "mn-drag", draggable: true, textContent: "⋮⋮",
-    title: "Drag to move · Right-click for more · ⌘⇧↑ ⌘⇧↓" });
+    title: t("Drag to move · Right-click for more · ⌘⇧↑ ⌘⇧↓") });
   handle.setAttribute("aria-hidden", "true"); // keyboard users have ⌘⇧↑/↓
   const line = Object.assign(document.createElement("div"), { className: "mn-drop" });
   let current = null, dragged = null;
@@ -233,8 +234,8 @@ function dragHandleView(view, editor) {
   };
   const outside = (event) => { if (!menu.contains(event.target)) closeMenu(); };
   // A search field on top filters the actions; ↑/↓ pick one, Return runs it.
-  const search = Object.assign(document.createElement("input"), { className: "mn-block-search", type: "search", placeholder: "Search actions" });
-  search.setAttribute("aria-label", "Search block actions");
+  const search = Object.assign(document.createElement("input"), { className: "mn-block-search", type: "search", placeholder: t("Search actions") });
+  search.setAttribute("aria-label", t("Search block actions"));
   const list = document.createElement("div");
   let actions = [], shown = [], active = 0;
   const pick = (a) => { closeMenu(); a.run(); };
@@ -243,7 +244,7 @@ function dragHandleView(view, editor) {
     const rows = shown.filter(Boolean);
     active = Math.min(active, Math.max(0, rows.length - 1));
     if (!rows.length) {
-      list.replaceChildren(Object.assign(document.createElement("div"), { className: "mn-at-item mn-at-hint", textContent: "No matching action" }));
+      list.replaceChildren(Object.assign(document.createElement("div"), { className: "mn-at-item mn-at-hint", textContent: t("No matching action") }));
       return;
     }
     let i = 0;
@@ -343,7 +344,7 @@ function tagHighlighter(onTag, tapTags, onFindTags, say) {
               const from = pos + m.index + m[1].length;
               found.push(Decoration.inline(from, from + 1 + m[2].length, {
                 class: "mn-tag", "data-tag": m[2].toLowerCase().replace(/^\/+|\/+$/g, ""),
-                title: onTag && !tapTags ? "⌘-click to see every note with this tag" : "",
+                title: onTag && !tapTags ? t("⌘-click to see every note with this tag") : "",
               }));
             }
           });
@@ -375,7 +376,7 @@ function tagMenu(onFindTags, say) {
   let tags = [], asked = 0, open = false;
   return suggestMenu({
     find: TAG_QUERY,
-    label: "Tags",
+    label: t("Tags"),
     choices: (query, { $from, fresh, refresh }) => {
       if (fresh) {
         // It opens on a bare "#", as it's typed: not when the caret lands on a tag, or a paste or the host's text ends in one.
@@ -383,7 +384,7 @@ function tagMenu(onFindTags, say) {
         if (open) {
           const n = ++asked;  // only the latest answer counts
           onFindTags(query).then((found) => { if (n === asked) { tags = found; refresh(); } },
-            (e) => { if (n === asked) say(`Tags not suggested: ${e.message}`); });
+            (e) => { if (n === asked) say(t("Tags not suggested: %@", e.message)); });
         }
       }
       // Not in a link (the highlighter skips those) or before a word, where picking would leave the rest of it behind.
@@ -398,11 +399,11 @@ function tagMenu(onFindTags, say) {
 }
 
 export const AI_ACTIONS = [
-  ["proofread", "Fix Spelling & Grammar"],
-  ["improve", "Make Clearer"],
-  ["shorten", "Make Shorter"],
-  ["checklist", "Turn into Checklist"],
-  ["title", "Add Title"],
+  ["proofread", N("Fix Spelling & Grammar")],
+  ["improve", N("Make Clearer")],
+  ["shorten", N("Make Shorter")],
+  ["checklist", N("Turn into Checklist")],
+  ["title", N("Add Title")],
 ];
 const SPARKLE = icon('<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"/>');
 
@@ -410,7 +411,7 @@ const SPARKLE = icon('<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l
 function aiMenu(editor, onAI) {
   const wrap = Object.assign(document.createElement("div"), { className: "mn-ai" });
   const button = Object.assign(document.createElement("button"), { type: "button", innerHTML: SPARKLE, title: "Apple Intelligence" });
-  button.setAttribute("aria-label", "Apple Intelligence");
+  button.setAttribute("aria-label", "Apple Intelligence");  // the name stays as Apple writes it
   button.setAttribute("aria-haspopup", "menu");
   button.setAttribute("aria-expanded", "false");
   const menu = Object.assign(document.createElement("div"), { className: "mn-ai-menu", hidden: true });
@@ -418,14 +419,14 @@ function aiMenu(editor, onAI) {
   const status = Object.assign(document.createElement("div"), { className: "mn-ai-status" });
   status.setAttribute("role", "status");
   const items = AI_ACTIONS.map(([action, label]) => {
-    const item = Object.assign(document.createElement("button"), { type: "button", textContent: label });
+    const item = Object.assign(document.createElement("button"), { type: "button", textContent: t(label) });
     item.setAttribute("role", "menuitem");
     item.onmousedown = (e) => e.preventDefault(); // keep the editor's selection
     item.onclick = () => run(action);
     item.onmouseenter = () => item.focus(); // hover and keyboard share one highlight
     return item;
   });
-  const footer = Object.assign(document.createElement("div"), { className: "mn-ai-footer", textContent: "Apple Intelligence · on this Mac" });
+  const footer = Object.assign(document.createElement("div"), { className: "mn-ai-footer", textContent: t("Apple Intelligence · on this Mac") });
   menu.append(...items, footer);
   wrap.append(button, menu, status);
 
@@ -455,12 +456,12 @@ function aiMenu(editor, onAI) {
     const input = whole ? editor.getMarkdown() : editor.state.doc.textBetween(from, to, "\n");
     const before = editor.state.doc;
     wrap.classList.add("busy");
-    status.textContent = "Writing…";
+    status.textContent = t("Writing…");
     editor.setEditable(false); // the result replaces this exact text
     try {
       const result = await onAI(action, input);
       editor.setEditable(true);
-      if (!editor.state.doc.eq(before)) throw new Error("The note changed meanwhile, so nothing was replaced.");
+      if (!editor.state.doc.eq(before)) throw new Error(t("The note changed meanwhile, so nothing was replaced."));
       const chain = editor.chain().focus();
       if (action === "title") chain.insertContentAt(0, `# ${result.replace(/^#+\s*/, "")}`, { contentType: "markdown" });
       else if (whole) chain.insertContentAt({ from: 0, to: editor.state.doc.content.size }, result, { contentType: "markdown" });
@@ -524,11 +525,12 @@ const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "Ju
  */
 export const formatDay = (iso, pattern, thisYear = new Date().getFullYear()) => {
   const [y, m, d] = iso.split("-");
-  const weekday = DAY_NAMES[new Date(Date.UTC(+y, m - 1, +d)).getUTCDay()], month = MONTH_NAMES[m - 1] ?? m;
-  const out = pattern.replace(/E+|d+|M+|y+/g, (t) => {
-    if (t[0] === "E") return t.length > 3 ? weekday : weekday.slice(0, 3);
-    if (t[0] === "d") return t.length > 1 ? d : String(+d);
-    if (t[0] === "M") return t.length > 3 ? month : t.length === 3 ? month.slice(0, 3) : t.length === 2 ? m : String(+m);
+  const day = new Date(Date.UTC(+y, m - 1, +d));
+  const name = (options) => new Intl.DateTimeFormat(lang(), { ...options, timeZone: "UTC" }).format(day);  // as DateFormatter
+  const out = pattern.replace(/E+|d+|M+|y+/g, (part) => {
+    if (part[0] === "E") return name({ weekday: part.length > 3 ? "long" : "short" });
+    if (part[0] === "d") return part.length > 1 ? d : String(+d);
+    if (part[0] === "M") return part.length > 2 ? name({ month: part.length > 3 ? "long" : "short" }) : part.length === 2 ? m : String(+m);
     return y;
   });
   return pattern.includes("y") || +y === thisYear ? out : `${out} ${y}`;
@@ -568,8 +570,8 @@ function dates(onDate, pickDate, datePattern) {
               const day = new Date(`${m[3]}T00:00`);
               if (Number.isNaN(day.getTime()) || isoDay(day) !== m[3]) continue; // 2026-02-30 isn't a day
               const from = pos + m.index + m[1].length, to = from + m[2].length;
-              const title = day.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" })
-                + (onDate ? " · ⌘-click to open this day" : "");
+              const title = day.toLocaleDateString(lang(), { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+                + (onDate ? ` · ${t("⌘-click to open this day")}` : "");
               const { selection } = state;
               const className = COLORS.includes(colors[i]) ? `mn-date mn-date-c mn-c-${colors[i]}` : "mn-date";
               if (!datePattern || (selection.from < to && selection.to > from)) {
@@ -697,7 +699,7 @@ function images(getEditor, { onAddImage, imageURL, say }) {
       img.onerror = () => {
         if (!img.getAttribute("src")) return;
         img.classList.add("mn-image-broken");
-        img.alt = "Image couldn't load";
+        img.alt = t("Image couldn't load");
       };
       const show = () => {
         const { src, alt, title } = node.attrs;
@@ -728,8 +730,8 @@ function images(getEditor, { onAddImage, imageURL, say }) {
   const add = (view, files, at) => {
     const doc = view.state.doc;
     Promise.all(files.map(async (file) => {
-      if (!IMAGE_TYPES.test(file.type)) throw new Error(`Notes can't hold this kind of image (${file.type}).`);
-      if (file.size > MAX_IMAGE) throw new Error("Images can be up to 20 MB.");
+      if (!IMAGE_TYPES.test(file.type)) throw new Error(t("Notes can't hold this kind of image (%@).", file.type));
+      if (file.size > MAX_IMAGE) throw new Error(t("Images can be up to 20 MB."));
       return onAddImage(file.type, await base64(file));
     })).then((srcs) => {
       const editor = getEditor();
@@ -741,7 +743,7 @@ function images(getEditor, { onAddImage, imageURL, say }) {
           if (!tr.doc.resolve(end).nodeAfter?.isTextblock) tr.insert(end, tr.doc.type.schema.nodes.paragraph.create());
           return !!tr.setSelection(TextSelection.create(tr.doc, end + 1));
         }).run();
-    }).catch((e) => say(`Image not added: ${e.message}`));
+    }).catch((e) => say(t("Image not added: %@", e.message)));
     return true;
   };
   const imageFiles = (data) => [...(data?.files ?? [])].filter((f) => f.type.startsWith("image/"));
@@ -875,14 +877,14 @@ function linkPreviews(getEditor, { onLinkPreview, imageURL, say }) {
 
   // The pasted link's range while its menu is open or its preview loads, kept current through edits.
   let pending = null, menu = null, active = 0;
-  const OPTIONS = [["Link", "as pasted"], ["Mention", "title in the line"], ["Card", "title, text and picture"]];
+  const OPTIONS = [[N("Link"), N("as pasted")], [N("Mention"), N("title in the line")], [N("Card"), N("title, text and picture")]];
   const closeMenu = () => { menu?.remove(); menu = null; const root = getEditor().view.dom.closest(".mn-editor"); if (root) root.style.minHeight = ""; };
   const renderMenu = (view) => {
     menu.replaceChildren(...OPTIONS.map(([label, hint], i) => {
       const item = el("div", "mn-at-item" + (i === active ? " active" : ""));
       item.setAttribute("role", "option");
       item.setAttribute("aria-selected", String(i === active));
-      item.append(el("span", "", label), el("span", "mn-at-hint", hint));
+      item.append(el("span", "", t(label)), el("span", "mn-at-hint", t(hint)));
       item.onmousedown = (e) => { e.preventDefault(); choose(view, i); };
       return item;
     }));
@@ -892,7 +894,7 @@ function linkPreviews(getEditor, { onLinkPreview, imageURL, say }) {
     if (!body) return;
     menu = el("div", "mn-at-menu");
     menu.setAttribute("role", "listbox");
-    menu.setAttribute("aria-label", "Paste link as");
+    menu.setAttribute("aria-label", t("Paste link as"));
     active = 0;
     renderMenu(view);
     body.append(menu);
@@ -911,7 +913,7 @@ function linkPreviews(getEditor, { onLinkPreview, imageURL, say }) {
     try {
       page = await onLinkPreview(url);
     } catch (e) {
-      say(`Preview not added: ${e.message}`);
+      say(t("Preview not added: %@", e.message));
     }
     const editor = getEditor(), at = pending;
     pending = null;
@@ -969,18 +971,20 @@ function linkPreviews(getEditor, { onLinkPreview, imageURL, say }) {
   return [Mention, Card, Extension.create({ name: "mnLinkPaste", priority: 1000, addProseMirrorPlugins: () => [plugin] })];
 }
 
-const AT_QUERY = /(?:^|[\s(\[])@([a-z0-9]*(?: [a-z0-9]*)?)$/i; // "@tom", "@jan7", "@jan ", "@dec 9th"
+const AT_QUERY = /(?:^|[\s(\[])@([\p{L}\p{N}]*(?: [\p{L}\p{N}]*)?)$/iu; // "@tom", "@jan7", "@jan ", "@dec 9th"
 const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 /** The "@" menu, like Notion's: Today, Tomorrow, the next weekdays, or "Pick a date…"; typing filters it. */
 function atMenu(pickDate) {
-  const fmt = (d) => d.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+  const fmt = (d) => d.toLocaleDateString(lang(), { weekday: "short", day: "numeric", month: "short" });
+  // Typed words stay English ("@tom", "@jan7"); the rows show this language's names and match either.
+  const named = (d, options) => d.toLocaleDateString(lang(), options);
   return suggestMenu({
     find: AT_QUERY,
-    label: "Dates",
+    label: t("Dates"),
     choices: (query) => {
       const now = new Date(), q = query.toLowerCase();
-      const full = (day) => new Date(`${day}T00:00`).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+      const full = (day) => new Date(`${day}T00:00`).toLocaleDateString(lang(), { weekday: "long", day: "numeric", month: "long", year: "numeric" });
       // "@jan7", "@dec 9th": that day, shown in full, so Return or Tab turns it into a date as a space would.
       const typed = MONTH_DAY.test(q.trim()) && dayFor(q.trim());
       if (typed) return [{ label: full(typed), hint: "", day: typed }];
@@ -992,15 +996,19 @@ function atMenu(pickDate) {
         return months(dayFirst[2]).map((m) => dayFor(`${dayFirst[1]} ${m}`)).filter(Boolean).map((day) => ({ label: full(day), hint: "", day }));
       }
       const monthRows = months(q.trim().match(/^[a-z]+$/)?.[0] ?? "")
-        .map((m) => ({ label: m, hint: "type the day, e.g. 7", day: null, complete: m.slice(0, 3).toLowerCase() }));
+        .map((m) => ({ label: named(new Date(2026, MONTH_NAMES.indexOf(m), 1), { month: "long" }), hint: t("type the day, e.g. 7"),
+          day: null, complete: m.slice(0, 3).toLowerCase() }));
       // Today, Tomorrow, then the next six days by name; a week out is "Next <today's weekday>".
       const days = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
         const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
-        const name = DAY_NAMES[d.getDay()];
-        return { label: i === 0 ? "Today" : i === 1 ? "Tomorrow" : i === 7 ? `Next ${name}` : name, hint: fmt(d), day: isoDay(d) };
+        const name = DAY_NAMES[d.getDay()], shown = named(d, { weekday: "long" });
+        const en = i === 0 ? "Today" : i === 1 ? "Tomorrow" : i === 7 ? `Next ${name}` : name;
+        const label = i === 0 ? t("Today") : i === 1 ? t("Tomorrow") : i === 7 ? t("Next %@", shown) : shown;
+        return { label, en, hint: fmt(d), day: isoDay(d) };
       });
-      return [...days.filter((o) => !q || o.label.toLowerCase().startsWith(q)), ...monthRows,
-        ...(!q || "pick".startsWith(q) ? [{ label: "Pick a date…", hint: "", day: null }] : [])];
+      const starts = (text) => text.toLowerCase().startsWith(q);
+      return [...days.filter((o) => !q || starts(o.en) || starts(o.label)), ...monthRows,
+        ...(!q || "pick".startsWith(q) || starts(t("Pick a date…")) ? [{ label: t("Pick a date…"), hint: "", day: null }] : [])];
     },
     apply: (option, view, range) => {
       const tr = view.state.tr;
@@ -1015,31 +1023,32 @@ function atMenu(pickDate) {
 }
 
 // "/" at the start of a line or after a space; the query may hold single spaces ("/break page").
-const SLASH_QUERY = /(?:^|\s)\/((?:[a-z0-9]+ ?)*)$/i;
+const SLASH_QUERY = /(?:^|\s)\/((?:[\p{L}\p{N}]+ ?)*)$/iu;  // any script: "/Überschrift", "/見出し"
 
 /** Notion's most used "/" blocks; `keys` are other words that find one. Each command replaces the typed "/query". */
 const SLASH_COMMANDS = [
-  ["Text", "", "paragraph plain", (c) => c.setParagraph()],
-  ["Heading 1", "#", "h1 title", (c) => c.setHeading({ level: 1 })],
-  ["Heading 2", "##", "h2 subtitle", (c) => c.setHeading({ level: 2 })],
-  ["Heading 3", "###", "h3", (c) => c.setHeading({ level: 3 })],
-  ["Bulleted list", "-", "bullet unordered ul", (c) => c.toggleBulletList()],
-  ["Numbered list", "1.", "ordered ol number", (c) => c.toggleOrderedList()],
-  ["To-do list", "[]", "todo checklist task checkbox", (c) => c.toggleTaskList()],
-  ["Quote", ">", "blockquote", (c) => c.toggleBlockquote()],
-  ["Code", "```", "codeblock snippet", (c) => c.toggleCodeBlock()],
-  ["Break page", "---", "divider line hr separator page break", (c) => c.setHorizontalRule()],
-  ["Table", "", "grid", (c) => c.insertTable({ rows: 3, cols: 3, withHeaderRow: true })],
-  ["Date", "@", "day calendar due reminder", null],  // the calendar pop-up
+  [N("Text"), "", "paragraph plain", (c) => c.setParagraph()],
+  [N("Heading 1"), "#", "h1 title", (c) => c.setHeading({ level: 1 })],
+  [N("Heading 2"), "##", "h2 subtitle", (c) => c.setHeading({ level: 2 })],
+  [N("Heading 3"), "###", "h3", (c) => c.setHeading({ level: 3 })],
+  [N("Bulleted list"), "-", "bullet unordered ul", (c) => c.toggleBulletList()],
+  [N("Numbered list"), "1.", "ordered ol number", (c) => c.toggleOrderedList()],
+  [N("To-do list"), "[]", "todo checklist task checkbox", (c) => c.toggleTaskList()],
+  [N("Quote"), ">", "blockquote", (c) => c.toggleBlockquote()],
+  [N("Code"), "```", "codeblock snippet", (c) => c.toggleCodeBlock()],
+  [N("Break page"), "---", "divider line hr separator page break", (c) => c.setHorizontalRule()],
+  [N("Table"), "", "grid", (c) => c.insertTable({ rows: 3, cols: 3, withHeaderRow: true })],
+  [N("Date"), "@", "day calendar due reminder", null],  // the calendar pop-up
 ].map(([label, hint, keys, run]) => ({ label, hint, words: [...label.toLowerCase().split(" "), ...keys.split(" ")], run }));
 
 function slashMenu(editor, pickDate) {
   return suggestMenu({
     find: SLASH_QUERY,
-    label: "Blocks",
+    label: t("Blocks"),
     choices: (query) => {
       const q = query.trim().toLowerCase();
-      return SLASH_COMMANDS.filter((o) => !q || o.label.toLowerCase().startsWith(q) || o.words.some((w) => w.startsWith(q)));
+      return SLASH_COMMANDS.filter((o) => !q || o.label.toLowerCase().startsWith(q) || t(o.label).toLowerCase().startsWith(q)
+        || o.words.some((w) => w.startsWith(q))).map((o) => ({ ...o, label: t(o.label) }));
     },
     apply: (option, view, range) => {
       // "Intro /divider": the space before the "/" goes too, so no line ends in a stray space.
@@ -1156,7 +1165,7 @@ const el = (tag, className, text) => Object.assign(document.createElement(tag), 
 function selectionMenu(editor, body, { onAddPage, onFindNotes, onLinkNote, format }) {
   const bar = el("div", "mn-bubble");
   bar.setAttribute("role", "toolbar");
-  bar.setAttribute("aria-label", "Highlighted text");
+  bar.setAttribute("aria-label", t("Highlighted text"));
   let range = null, results = [], active = 0, searchTimer;
   const doc = () => editor.state.doc;
   const oneBlock = (r) => doc().resolve(r.from).parent === doc().resolve(r.to).parent;  // pages are made from one line
@@ -1184,15 +1193,15 @@ function selectionMenu(editor, body, { onAddPage, onFindNotes, onLinkNote, forma
       hide();
       onLinkNote?.(id); // the host shows the new page (the main window: in a side peek)
     } catch (err) {
-      fail(`Couldn't add the page: ${err.message}`);
+      fail(t("Couldn't add the page: %@", err.message));
     }
     return true;
   };
 
   const input = el("input", "mn-bubble-search");
   input.type = "search";
-  input.placeholder = "Link to a note…";
-  input.setAttribute("aria-label", "Find a note to link to");
+  input.placeholder = t("Link to a note…");
+  input.setAttribute("aria-label", t("Find a note to link to"));
   const list = el("div", "mn-bubble-results");
   list.setAttribute("role", "listbox");
   const renderResults = () => {
@@ -1204,7 +1213,7 @@ function selectionMenu(editor, body, { onAddPage, onFindNotes, onLinkNote, forma
       item.onmousedown = (e) => { e.preventDefault(); link(note.id); hide(); };
       return item;
     }));
-    if (!results.length) list.append(el("div", "mn-bubble-empty", input.value ? "No notes match" : "No other notes yet"));
+    if (!results.length) list.append(el("div", "mn-bubble-empty", input.value ? t("No notes match") : t("No other notes yet")));
   };
   const search = () => {
     clearTimeout(searchTimer);
@@ -1251,8 +1260,8 @@ function selectionMenu(editor, body, { onAddPage, onFindNotes, onLinkNote, forma
 
   // Formatting (Bold … Link) on any highlight; the page actions on a highlight within one line.
   const formatButton = ([glyph, name, run, active]) => {
-    const b = Object.assign(el("button"), { type: "button", innerHTML: glyph, title: name }); // our own constant markup
-    b.setAttribute("aria-label", name);
+    const b = Object.assign(el("button"), { type: "button", innerHTML: glyph, title: t(name) }); // our own constant markup
+    b.setAttribute("aria-label", t(name));
     b.setAttribute("aria-pressed", String(editor.isActive(active)));
     b.onmousedown = (e) => e.preventDefault(); // keep the highlight
     b.onclick = () => { run(); if (bar.isConnected) place(); }; // place again: the pressed state changed
@@ -1262,8 +1271,8 @@ function selectionMenu(editor, body, { onAddPage, onFindNotes, onLinkNote, forma
     const sel = editor.state.selection;
     if (sel.empty || !(sel instanceof TextSelection) || editor.isActive("codeBlock")) return hide();
     range = { from: sel.from, to: sel.to };
-    const actions = oneBlock(range) ? [onAddPage && button("Add page", PAGE_ICON, addPage),
-      onFindNotes && button("Link to a note…", NOTE_LINK_ICON, findNote)].filter(Boolean) : [];
+    const actions = oneBlock(range) ? [onAddPage && button(t("Add page"), PAGE_ICON, addPage),
+      onFindNotes && button(t("Link to a note…"), NOTE_LINK_ICON, findNote)].filter(Boolean) : [];
     const formatting = (format ?? []).map(formatButton);
     if (!actions.length && !formatting.length) return hide();
     bar.replaceChildren(...formatting, ...(formatting.length && actions.length ? [el("span", "mn-sep")] : []), ...actions);
@@ -1294,9 +1303,9 @@ function noteHover(view, root, body, onNotePreview) {
     timer = setTimeout(async () => {
       let note;
       try { note = await onNotePreview(a.getAttribute("href").slice("note://".length)); }
-      catch (err) { note = { title: "Can't show this note", preview: err.message }; }
+      catch (err) { note = { title: t("Can't show this note"), preview: err.message }; }
       if (current !== a) return;
-      card.replaceChildren(el("strong", "", note.title), el("p", "", note.preview || "No additional text"), el("small", "", "Click to open"));
+      card.replaceChildren(el("strong", "", note.title), el("p", "", note.preview || t("No additional text")), el("small", "", t("Click to open")));
       body.append(card);
       const rect = a.getBoundingClientRect(), frame = body.getBoundingClientRect();
       card.style.top = `${rect.bottom - frame.top + 4}px`;
@@ -1322,7 +1331,7 @@ function datePopover(editor, root, body) {
   const id = `mn-cal${++calendars}`;
   const pop = Object.assign(document.createElement("div"), { className: "mn-cal" });
   pop.setAttribute("role", "dialog");
-  pop.setAttribute("aria-label", "Pick a date");
+  pop.setAttribute("aria-label", t("Pick a date"));
   const title = Object.assign(document.createElement("span"), { className: "mn-cal-title" });
   title.setAttribute("aria-live", "polite");
   const step = (label, text, months) => {
@@ -1333,7 +1342,7 @@ function datePopover(editor, root, body) {
     return b;
   };
   const head = Object.assign(document.createElement("div"), { className: "mn-cal-head" });
-  head.append(step("Previous month", "‹", -1), title, step("Next month", "›", 1));
+  head.append(step(t("Previous month"), "‹", -1), title, step(t("Next month"), "›", 1));
   const grid = Object.assign(document.createElement("div"), { className: "mn-cal-grid", tabIndex: 0 });
   grid.setAttribute("role", "grid");
   pop.append(head, grid);
@@ -1360,16 +1369,16 @@ function datePopover(editor, root, body) {
   };
   const render = () => {
     const today = isoDay(new Date()), chosen = isoDay(day);
-    title.textContent = day.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+    title.textContent = day.toLocaleDateString(lang(), { month: "long", year: "numeric" });
     // shortcut: weeks start on Sunday in every locale; read Intl.Locale weekInfo if someone asks for Monday.
     const start = new Date(day.getFullYear(), day.getMonth(), 1 - new Date(day.getFullYear(), day.getMonth(), 1).getDay());
     const at = (i) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
     const names = [0, 1, 2, 3, 4, 5, 6].map((i) => cell("columnheader",
-      at(i).toLocaleDateString(undefined, { weekday: "narrow" }), at(i).toLocaleDateString(undefined, { weekday: "long" })));
+      at(i).toLocaleDateString(lang(), { weekday: "narrow" }), at(i).toLocaleDateString(lang(), { weekday: "long" })));
     const weeks = [0, 1, 2, 3, 4, 5].map((w) => row([0, 1, 2, 3, 4, 5, 6].map((i) => {
       const d = at(w * 7 + i), iso = isoDay(d);
       const c = cell("gridcell", String(d.getDate()),
-        d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" }));
+        d.toLocaleDateString(lang(), { weekday: "long", day: "numeric", month: "long", year: "numeric" }));
       c.id = `${id}-${iso}`;
       c.className = "mn-cal-day" + (d.getMonth() !== day.getMonth() ? " out" : "") + (iso === today ? " today" : "")
         + (iso === chosen ? " active" : "");
@@ -1487,14 +1496,16 @@ const LINK_ICON = icon('<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.0
  */
 export function mount(element, { markdown = "", placeholder = "Write a note…", onChange, onLinkNote, toolbar = true,
   fontSize, titleLine = false, onHeight, onAI, onTag, onDate, datePattern, onAddPage, onFindNotes, onNotePreview, onAddImage, imageURL, onLinkPreview,
-  onFindTags, tapTags = false } = {}) {
+  onFindTags, tapTags = false, language = navigator.language } = {}) {
+  setLanguage(language);  // the host's: the Mac and iPhone apps pass their own interface language, the extension the browser's
+  placeholder = t(placeholder);
   const root = document.createElement("div");
   root.className = "mn-editor" + (titleLine ? " mn-title-line" : "");
   if (fontSize) root.style.setProperty("--mn-font-size", `${fontSize}px`);
   const bar = document.createElement("div");
   bar.className = "mn-toolbar";
   bar.setAttribute("role", "toolbar");
-  bar.setAttribute("aria-label", "Formatting");
+  bar.setAttribute("aria-label", t("Formatting"));
   bar.hidden = toolbar !== true;
   let pages; // "Add page" / "Link to a note…" on highlighted text, when the host supports them
   let pickDate; // set once the editor exists; the "@" menu's "Pick a date…" uses it
@@ -1503,14 +1514,14 @@ export function mount(element, { markdown = "", placeholder = "Write a note…",
   linkForm.hidden = true;
   const linkInput = document.createElement("input");
   linkInput.type = "url";
-  linkInput.placeholder = "https://… or note://id — empty removes";
-  linkInput.setAttribute("aria-label", "Link address");
+  linkInput.placeholder = t("https://… or note://id — empty removes");
+  linkInput.setAttribute("aria-label", t("Link address"));
   linkForm.append(linkInput);
   const findForm = el("form", "mn-find");
   findForm.hidden = true;
   findForm.setAttribute("role", "search");
-  const findInput = Object.assign(document.createElement("input"), { type: "search", placeholder: "Find in note" });
-  findInput.setAttribute("aria-label", "Find in note");
+  const findInput = Object.assign(document.createElement("input"), { type: "search", placeholder: t("Find in note") });
+  findInput.setAttribute("aria-label", t("Find in note"));
   const findCount = el("span", "mn-find-count");
   findCount.setAttribute("aria-live", "polite");
   const findButton = (label, title, glyph) => {
@@ -1518,9 +1529,9 @@ export function mount(element, { markdown = "", placeholder = "Write a note…",
     b.setAttribute("aria-label", label);
     return b;
   };
-  const findPrev = findButton("Previous match", "Previous (⇧Return)", icon('<path d="m18 15-6-6-6 6"/>'));
-  const findNext = findButton("Next match", "Next (Return)", icon('<path d="m6 9 6 6 6-6"/>'));
-  const findDone = findButton("Done", "Done (Esc)", "Done");
+  const findPrev = findButton(t("Previous match"), t("Previous (⇧Return)"), icon('<path d="m18 15-6-6-6 6"/>'));
+  const findNext = findButton(t("Next match"), t("Next (Return)"), icon('<path d="m6 9 6 6 6-6"/>'));
+  const findDone = findButton(t("Done"), t("Done (Esc)"), t("Done"));
   findForm.append(findInput, findCount, findPrev, findNext, findDone);
   const body = document.createElement("div");
   body.className = "mn-body";
@@ -1624,8 +1635,8 @@ export function mount(element, { markdown = "", placeholder = "Write a note…",
     const b = document.createElement("button");
     b.type = "button";
     b.innerHTML = label; // our own constant markup
-    b.title = name;
-    b.setAttribute("aria-label", name);
+    b.title = t(name);
+    b.setAttribute("aria-label", t(name));
     b.onmousedown = (e) => e.preventDefault(); // keep the editor's selection
     b.onclick = () => run(editor.chain().focus()).run();
     bar.append(b);
@@ -1634,15 +1645,15 @@ export function mount(element, { markdown = "", placeholder = "Write a note…",
   // 📅: pick a day, insert "@yyyy-mm-dd" at the cursor; the calendar then shows this line on that day.
   const openDate = datePopover(editor, root, body);
   pickDate = openDate;
-  const dateButton = Object.assign(document.createElement("button"), { type: "button", innerHTML: CALENDAR_ICON, title: "Add a date" });
-  dateButton.setAttribute("aria-label", "Add a date");
+  const dateButton = Object.assign(document.createElement("button"), { type: "button", innerHTML: CALENDAR_ICON, title: t("Add a date") });
+  dateButton.setAttribute("aria-label", t("Add a date"));
   dateButton.onmousedown = (e) => e.preventDefault();
   dateButton.onclick = openDate;
   bar.append(dateButton);
   const linkButton = document.createElement("button");
   linkButton.type = "button";
   linkButton.innerHTML = LINK_ICON;
-  linkButton.title = linkButton.ariaLabel = "Link";
+  linkButton.title = linkButton.ariaLabel = t("Link");
   linkButton.onmousedown = (e) => e.preventDefault();
   linkButton.onclick = openLink;
   bar.append(linkButton);
@@ -1651,7 +1662,7 @@ export function mount(element, { markdown = "", placeholder = "Write a note…",
   const setFind = (meta) => {
     editor.view.dispatch(editor.state.tr.setMeta(FIND, meta));
     const { query, matches, current } = FIND.getState(editor.state);
-    findCount.textContent = !query ? "" : matches.length ? `${current + 1} of ${matches.length}` : "Not found";
+    findCount.textContent = !query ? "" : matches.length ? t("%lld of %lld", current + 1, matches.length) : t("Not found");
     findPrev.disabled = findNext.disabled = matches.length < 2;
     body.querySelector(".mn-find-current")?.scrollIntoView({ block: "nearest" });
   };
@@ -1694,8 +1705,10 @@ export function mount(element, { markdown = "", placeholder = "Write a note…",
     if (k === "f" && !e.shiftKey) { e.preventDefault(); openFind(); }  // instead of the browser's find in the whole page
     else if (k === "g" && !findForm.hidden) { e.preventDefault(); stepFind(e.shiftKey ? -1 : 1); }
   });
-  const searchButton = Object.assign(document.createElement("button"), { type: "button", innerHTML: FIND_ICON, title: `Find in note (${MAC ? "⌘F" : "Ctrl+F"})` });
-  searchButton.setAttribute("aria-label", "Find in note");
+  // mn-find-toggle: a class to style it by (the iPhone hides it), since its label changes with the language.
+  const searchButton = Object.assign(document.createElement("button"), { type: "button", className: "mn-find-toggle", innerHTML: FIND_ICON,
+    title: t("Find in note (%@)", MAC ? "⌘F" : "Ctrl+F") });
+  searchButton.setAttribute("aria-label", t("Find in note"));
   searchButton.onmousedown = (e) => e.preventDefault();
   searchButton.onclick = () => (findForm.hidden ? openFind() : closeFind());
   bar.append(searchButton);
@@ -1709,7 +1722,7 @@ export function mount(element, { markdown = "", placeholder = "Write a note…",
   if (onAI) root.append(aiMenu(editor, onAI));
   const format = toolbar === "selection" ? [
     ...TOOLBAR.slice(0, 4).map(([glyph, name, run, active]) => [glyph, name, () => run(editor.chain().focus()).run(), active]),
-    [LINK_ICON, "Link", openLink, "link"],
+    [LINK_ICON, N("Link"), openLink, "link"],
   ] : null;
   if (onAddPage || onFindNotes || format) pages = selectionMenu(editor, body, { onAddPage, onFindNotes, onLinkNote, format });
   if (onNotePreview) noteHover(editor.view, root, body, onNotePreview);

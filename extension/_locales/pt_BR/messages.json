@@ -1,0 +1,110 @@
+{
+  "extDescription": {
+    "message": "Notas que acompanham o que você está vendo: suas notas do NoteAnywhere, nos sites e páginas a que pertencem."
+  },
+  "toggleNoteAnywhere": {
+    "message": "Mostrar/Ocultar NoteAnywhere"
+  },
+  "installMac": {
+    "message": "Instale o NoteAnywhere para Mac e abra-o uma vez."
+  },
+  "download": {
+    "message": "Baixe em noteanywhere.app"
+  },
+  "emptyReply": {
+    "message": "Resposta vazia do app para Mac"
+  },
+  "imageEmpty": {
+    "message": "A imagem voltou vazia."
+  },
+  "editedJustNow": {
+    "message": "Editada agora mesmo"
+  },
+  "editedMinutes": {
+    "message": "Editada há $1 min"
+  },
+  "editedAt": {
+    "message": "Editada em $1"
+  },
+  "editedYesterday": {
+    "message": "Editada ontem"
+  },
+  "oneNoteOnPage": {
+    "message": "1 nota nesta página"
+  },
+  "notesOnPage": {
+    "message": "$1 notas nesta página"
+  },
+  "showNotes": {
+    "message": "Mostrar notas"
+  },
+  "collapseNotes": {
+    "message": "Recolher notas"
+  },
+  "collapse": {
+    "message": "Recolher"
+  },
+  "expandPanel": {
+    "message": "Expandir painel"
+  },
+  "shrinkPanel": {
+    "message": "Reduzir painel"
+  },
+  "newNoteTitle": {
+    "message": "Nova Nota"
+  },
+  "appPlace": {
+    "message": "App · $1"
+  },
+  "sitePlace": {
+    "message": "Site · $1"
+  },
+  "openPage": {
+    "message": "Abrir $1: $2"
+  },
+  "delete": {
+    "message": "Apagar"
+  },
+  "deleteNote": {
+    "message": "Apagar nota"
+  },
+  "deleteNoteFor": {
+    "message": "Apagar a nota de $1"
+  },
+  "deleteConfirm": {
+    "message": "Apagar?"
+  },
+  "dragToResize": {
+    "message": "Arraste para redimensionar"
+  },
+  "notes": {
+    "message": "Notas"
+  },
+  "showFormattingToolbar": {
+    "message": "Mostrar barra de formatação"
+  },
+  "formattingToolbar": {
+    "message": "Barra de formatação"
+  },
+  "keyboardShortcuts": {
+    "message": "Atalhos de teclado"
+  },
+  "close": {
+    "message": "Fechar"
+  },
+  "searchAllNotes": {
+    "message": "Buscar em todas as notas"
+  },
+  "noNotesYet": {
+    "message": "Nenhuma nota nesta página ainda"
+  },
+  "comesBack": {
+    "message": "Tudo o que você escrever aqui reaparece quando você voltar."
+  },
+  "noMatchingNotes": {
+    "message": "Nenhuma nota correspondente"
+  },
+  "newNote": {
+    "message": "Nova nota"
+  }
+}

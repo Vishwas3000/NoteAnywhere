@@ -1,0 +1,110 @@
+{
+  "extDescription": {
+    "message": "Des notes qui suivent ce que vous consultez : vos notes NoteAnywhere, sur les sites et pages qu’elles concernent."
+  },
+  "toggleNoteAnywhere": {
+    "message": "Afficher/masquer NoteAnywhere"
+  },
+  "installMac": {
+    "message": "Installez NoteAnywhere pour Mac, puis ouvrez l’app une fois."
+  },
+  "download": {
+    "message": "Téléchargez l’app sur noteanywhere.app"
+  },
+  "emptyReply": {
+    "message": "Réponse vide de l’app Mac"
+  },
+  "imageEmpty": {
+    "message": "L’image reçue est vide."
+  },
+  "editedJustNow": {
+    "message": "Modifiée à l’instant"
+  },
+  "editedMinutes": {
+    "message": "Modifiée il y a $1 min"
+  },
+  "editedAt": {
+    "message": "Modifiée le $1"
+  },
+  "editedYesterday": {
+    "message": "Modifiée hier"
+  },
+  "oneNoteOnPage": {
+    "message": "1 note sur cette page"
+  },
+  "notesOnPage": {
+    "message": "$1 notes sur cette page"
+  },
+  "showNotes": {
+    "message": "Afficher les notes"
+  },
+  "collapseNotes": {
+    "message": "Réduire les notes"
+  },
+  "collapse": {
+    "message": "Réduire"
+  },
+  "expandPanel": {
+    "message": "Agrandir le panneau"
+  },
+  "shrinkPanel": {
+    "message": "Réduire le panneau"
+  },
+  "newNoteTitle": {
+    "message": "Nouvelle note"
+  },
+  "appPlace": {
+    "message": "App · $1"
+  },
+  "sitePlace": {
+    "message": "Site · $1"
+  },
+  "openPage": {
+    "message": "Ouvrir $1 : $2"
+  },
+  "delete": {
+    "message": "Supprimer"
+  },
+  "deleteNote": {
+    "message": "Supprimer la note"
+  },
+  "deleteNoteFor": {
+    "message": "Supprimer la note pour $1"
+  },
+  "deleteConfirm": {
+    "message": "Supprimer ?"
+  },
+  "dragToResize": {
+    "message": "Faites glisser pour redimensionner"
+  },
+  "notes": {
+    "message": "Notes"
+  },
+  "showFormattingToolbar": {
+    "message": "Afficher la barre de mise en forme"
+  },
+  "formattingToolbar": {
+    "message": "Barre de mise en forme"
+  },
+  "keyboardShortcuts": {
+    "message": "Raccourcis clavier"
+  },
+  "close": {
+    "message": "Fermer"
+  },
+  "searchAllNotes": {
+    "message": "Rechercher dans toutes les notes"
+  },
+  "noNotesYet": {
+    "message": "Aucune note sur cette page pour l’instant"
+  },
+  "comesBack": {
+    "message": "Tout ce que vous écrivez ici réapparaîtra à votre retour."
+  },
+  "noMatchingNotes": {
+    "message": "Aucune note correspondante"
+  },
+  "newNote": {
+    "message": "Nouvelle note"
+  }
+}
