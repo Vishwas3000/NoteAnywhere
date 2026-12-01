@@ -24,6 +24,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
@@ -54,25 +55,25 @@ fun FeedbackDialog(onDismiss: () -> Unit) {
     var error by rememberSaveable { mutableStateOf<String?>(null) }
 
     if (sent) {
-        AlertDialog(onDismiss, confirmButton = { TextButton(onDismiss) { Text("Done") } },
-            title = { Text("Feedback sent") }, text = { Text("Thank you.") })
+        AlertDialog(onDismiss, confirmButton = { TextButton(onDismiss) { Text(stringResource(R.string.done)) } },
+            title = { Text(stringResource(R.string.feedback_sent)) }, text = { Text(stringResource(R.string.thank_you)) })
         return
     }
     AlertDialog(
         onDismissRequest = { if (!sending) onDismiss() },
-        title = { Text("Send feedback") },
+        title = { Text(stringResource(R.string.send_feedback)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(problem, { problem = true }, { Text("Problem") })
-                    FilterChip(!problem, { problem = false }, { Text("Suggestion") })
+                    FilterChip(problem, { problem = true }, { Text(stringResource(R.string.problem)) })
+                    FilterChip(!problem, { problem = false }, { Text(stringResource(R.string.suggestion)) })
                 }
                 OutlinedTextField(message, { message = it.take(5000) }, Modifier.fillMaxWidth().heightIn(min = 120.dp),
-                    label = { Text(if (problem) "What went wrong?" else "What would make it better?") })
+                    label = { Text(stringResource(if (problem) R.string.what_went_wrong else R.string.what_better)) })
                 OutlinedTextField(email, { email = it }, Modifier.fillMaxWidth(), singleLine = true,
-                    label = { Text("Your email, for a reply (optional)") },
+                    label = { Text(stringResource(R.string.your_email_reply)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email))
-                Text("Sent with $about.", style = MaterialTheme.typography.bodySmall,
+                Text(stringResource(R.string.sent_with, about), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 error?.let {
                     Text(it, color = MaterialTheme.colorScheme.error)
@@ -80,7 +81,7 @@ fun FeedbackDialog(onDismiss: () -> Unit) {
                         context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:timeupvishwa@gmail.com"))
                             .putExtra(Intent.EXTRA_SUBJECT, "NoteAnywhere " + if (problem) "problem" else "suggestion")
                             .putExtra(Intent.EXTRA_TEXT, "$message\n\n--\n$about"))
-                    }) { Text("Email instead") }
+                    }) { Text(stringResource(R.string.email_instead)) }
                 }
             }
         },
@@ -93,9 +94,9 @@ fun FeedbackDialog(onDismiss: () -> Unit) {
                     sending = false
                     sent = error == null
                 }
-            }, enabled = message.isNotBlank() && !sending) { Text(if (sending) "Sending…" else "Send") }
+            }, enabled = message.isNotBlank() && !sending) { Text(stringResource(if (sending) R.string.sending else R.string.send)) }
         },
-        dismissButton = { TextButton(onDismiss, enabled = !sending) { Text("Cancel") } },
+        dismissButton = { TextButton(onDismiss, enabled = !sending) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -114,8 +115,8 @@ suspend fun sendFeedback(kind: String, message: String, email: String, about: St
             val code = c.responseCode
             if (code == 200) return@withContext null
             val reason = runCatching { JSONObject(c.errorStream.bufferedReader().readText()).optString("error") }.getOrNull()
-            reason?.ifEmpty { null } ?: "The feedback server answered $code. Try again, or email instead."
+            reason?.ifEmpty { null } ?: text(R.string.feedback_server_answered, "The feedback server answered %1\$d. Try again, or email instead.", code)
         } catch (e: Exception) {
-            "Couldn't reach noteanywhere.app: ${e.message}"
+            text(R.string.couldnt_reach, "Couldn't reach noteanywhere.app: %1\$s", e.message ?: "")
         }
     }

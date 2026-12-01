@@ -120,7 +120,7 @@ class Store(private val file: File?, private val onChange: () -> Unit = {}) {
         // Write then rename, so a crash mid-write can't leave half a file.
         val tmp = File(file.path + ".tmp")
         tmp.writeText(json.toString())
-        if (!tmp.renameTo(file)) throw java.io.IOException("Couldn't save notes")
+        if (!tmp.renameTo(file)) throw java.io.IOException(text(R.string.couldnt_save_notes, "Couldn't save notes"))
     }
 
     private fun load(json: JSONObject) {

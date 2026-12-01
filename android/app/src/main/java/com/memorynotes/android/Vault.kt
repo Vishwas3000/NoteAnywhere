@@ -64,7 +64,7 @@ object Vault {
 
     fun open(text: String, key: ByteArray): String {
         val data = if (text.startsWith(PREFIX)) decode(text.substring(PREFIX.length)) else null
-        val plain = data?.let { openBytes(it, key) } ?: throw Failure("A synced note can't be read with this passphrase.")
+        val plain = data?.let { openBytes(it, key) } ?: throw Failure(text(R.string.note_unreadable, "A synced note can't be read with this passphrase."))
         return String(plain, Charsets.UTF_8)
     }
 

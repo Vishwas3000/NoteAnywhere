@@ -1129,3 +1129,24 @@ Made by the subagent that wrote the extension:
 - **Checked:** `editor/test.js` 74 (6 new). The Mac page (`app/editor.html`, the main window's options) in Playwright's
   Chromium and WebKit: real ⌘⇧↑/↓ presses and handle drags, 16/16 (13 fail on the old bundle).
 - **Status:** Done.
+
+## D92 — The Android app in the same seven languages (2026-12-01)
+
+- **Asked:** the multi-language support of D90 and D91, for the Android app.
+- **Decision:** Android's own system. Every text the app shows is in `res/values/strings.xml` (it had only the app's
+  name), and each language in `values-<language>/strings.xml`: `es`, `fr`, `de`, `pt-rBR`, `ja`, `b+zh+Hans`, `ko`.
+  `generateLocaleConfig` lists them for Android 13's per-app language setting (Settings ▸ Apps ▸ NoteAnywhere ▸
+  Language). Compose screens read them with `stringResource`; code without a Context (sync errors, a note's
+  fallback title) uses `text()`, which reads the app's resources once `App.start` has them and gives the English it
+  is handed in JVM unit tests. What Send feedback attaches for the developer, and the precondition "Empty
+  passphrase" the UI never reaches, stay English.
+- **Translations:** 44 of the 78 strings reuse the wording of the Mac, iPhone, editor or extension strings with the
+  same English; the same per-language agents translated the other 34, following Android's conventions where they
+  differ from Apple's. They need a native speaker's review before a release.
+- **Also:** where a reused Mac or iPhone sentence sits beside Android's own wording on a screen, Android's wins
+  (Japanese ログイン, Korean "~하세요", Chinese 您, Portuguese "Faça login"), so a screen doesn't mix the two.
+- **Checked:** `LocalizationTest` (new): every language has every string with its `%1$s`/`%1$d` values. The unit
+  suite passes (24), including the English fallbacks of `text()`. `lintDebug` reports nothing about strings or
+  translations. The APK's manifest has `localeConfig`, listing exactly English and the seven.
+- **Not checked:** the app on a phone in another language (it would need an install on the Pixel).
+- **Status:** Done; translations need review.
