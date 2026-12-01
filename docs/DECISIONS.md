@@ -1150,7 +1150,7 @@ Made by the subagent that wrote the extension:
   native speaker (the JSON files carry no review state, so this note is the record).
 - **Also:** the "/" and "@" menus open for words in any script ("/Überschrift", "@明日"); shortcut keys written as
   words ("Drag ⋮⋮", "⌘-click a date") are translated with the rest of the list.
-- **Checked:** `editor/test.js` 83 (4 new: every language has every editor string with its placeholders; an editor
+- **Checked:** `editor/test.js` 78 (4 new: every language has every editor string with its placeholders; an editor
   mounted in German shows German labels, menus and date chips, and English stays the default; pt-PT and zh-CN find
   their tables while zh-TW stays English; every extension language has every message with its `$1` values). The
   Mac and iPhone page in WebKit (Japanese) and Chromium (German), with real typing: toolbar, date chips, the "/"
