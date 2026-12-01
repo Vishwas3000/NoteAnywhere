@@ -125,31 +125,31 @@
 </head>
 <body>
   <div class="panel" role="complementary" aria-label="NoteAnywhere">
-    <div class="grip" title="Drag to resize" aria-hidden="true"></div>
+    <div class="grip" data-i18n-title="dragToResize" aria-hidden="true"></div>
     <header>
       <span class="site" aria-hidden="true"><img alt="" hidden><svg class="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>
       <div class="where">
-        <div><span class="host">Notes</span><span class="count"></span></div>
+        <div><span class="host" data-i18n="notes">Notes</span><span class="count"></span></div>
         <div class="page-title"></div>
       </div>
       <div class="tools">
-        <button class="icon format" aria-label="Show formatting toolbar" aria-pressed="false" title="Formatting toolbar">Aa</button>
-        <button class="icon help-toggle" aria-label="Keyboard shortcuts" aria-expanded="false" title="Keyboard shortcuts">?</button>
-        <button class="icon expand" aria-label="Expand panel" aria-pressed="false" title="Expand panel">
+        <button class="icon format" data-i18n-label="showFormattingToolbar" aria-pressed="false" data-i18n-title="formattingToolbar">Aa</button>
+        <button class="icon help-toggle" data-i18n-label="keyboardShortcuts" aria-expanded="false" data-i18n-title="keyboardShortcuts">?</button>
+        <button class="icon expand" data-i18n-label="expandPanel" aria-pressed="false" data-i18n-title="expandPanel">
           <svg class="grow" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
           <svg class="shrink" viewBox="0 0 24 24"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>
         </button>
-        <button class="icon collapse" aria-label="Collapse notes" aria-expanded="true" title="Collapse">
+        <button class="icon collapse" data-i18n-label="collapseNotes" aria-expanded="true" data-i18n-title="collapse">
           <svg class="up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg>
           <svg class="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
         </button>
-        <button class="icon close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+        <button class="icon close" data-i18n-label="close" data-i18n-title="close"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
     </header>
     <div class="body">
       <div class="search-box">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input class="search" type="search" placeholder="Search all notes" aria-label="Search all notes">
+        <input class="search" type="search" data-i18n-placeholder="searchAllNotes" data-i18n-label="searchAllNotes">
       </div>
       <div class="error" role="alert" hidden></div>
       <div class="list notes"></div>
@@ -157,12 +157,12 @@
       <div class="list results" hidden></div>
       <div class="empty">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9z"/><path d="M15 3v6h6"/></svg>
-        <strong>No notes on this page yet</strong>
-        Anything you write here comes back when you return.
+        <strong data-i18n="noNotesYet"></strong>
+        <span data-i18n="comesBack"></span>
       </div>
-      <div class="empty no-results" hidden>No matching notes</div>
+      <div class="empty no-results" data-i18n="noMatchingNotes" hidden></div>
       <footer>
-        <button class="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New note</button>
+        <button class="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="newNote"></span></button>
       </footer>
     </div>
   </div>

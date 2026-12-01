@@ -18,7 +18,7 @@ struct NoteEditor: View {
             EditorWebView(dir: dir, noteID: noteID, markdown: model.binding(noteID, \.text),
                           // tapTags: no ⌘ to click with; pages: "Add page" / "Link to a note…" on highlighted text, like the Mac
                           options: ["toolbar": true, "fontSize": fontSize, "titleLine": true, "datePattern": DateStyle.pattern,
-                                    "tapTags": true, "pages": true],
+                                    "tapTags": true, "pages": true, "language": Bundle.main.preferredLocalizations.first ?? "en"],
                           openNote: openNote)
                 .id("\(noteID)/\(dateFormat)")  // a fresh editor per note keeps undo history per note; new date format redraws
                 // The web view makes room for the keyboard itself; SwiftUI shrinking it as well left iOS's find bar
@@ -48,7 +48,7 @@ private struct EditorWebView: UIViewRepresentable {
             .mn-toolbar button { min-width: 36px; height: 36px; flex: none; }
             .mn-editor:has(.mn-ai) .mn-toolbar { padding-right: 0; margin-right: 44px; }
             .mn-ai > button { width: 36px; height: 36px; opacity: 1; }
-            .mn-toolbar button[aria-label="Find in note"] { display: none; }
+            .mn-toolbar .mn-find-toggle { display: none; }
             .mn-content { padding-left: 0; } .mn-drag { margin-left: -20px; opacity: 0.6; pointer-events: auto; transition: none; } .mn-content .mn-date { white-space: nowrap; }
             """
         if #unavailable(iOS 26) { css += " .mn-ai { display: none; } .mn-editor:has(.mn-ai) .mn-toolbar { margin-right: 0; }" }

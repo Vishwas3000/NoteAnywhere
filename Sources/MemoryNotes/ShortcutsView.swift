@@ -22,8 +22,10 @@ struct ShortcutsView: View {
     ]
 
     private static let editor: [Shortcut] = {
-        guard let url = NoteEditor.editorDir?.appendingPathComponent("shortcuts.json"),
-              let data = try? Data(contentsOf: url) else { return [] }
+        // In the app's language when the editor has it (editor/postbuild.js writes shortcuts.<language>.json).
+        let language = Bundle.main.preferredLocalizations.first ?? "en"
+        guard let dir = NoteEditor.editorDir, let data = (try? Data(contentsOf: dir.appendingPathComponent("shortcuts.\(language).json")))
+                ?? (try? Data(contentsOf: dir.appendingPathComponent("shortcuts.json"))) else { return [] }
         return (try? JSONDecoder().decode([Shortcut].self, from: data)) ?? []
     }()
 

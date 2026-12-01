@@ -1,0 +1,110 @@
+{
+  "extDescription": {
+    "message": "見ているものに合わせて現れるメモ。NoteAnywhereのメモを、関係するサイトやページ上に表示します。"
+  },
+  "toggleNoteAnywhere": {
+    "message": "NoteAnywhereを表示/非表示"
+  },
+  "installMac": {
+    "message": "Mac版NoteAnywhereをインストールして、一度開いてください。"
+  },
+  "download": {
+    "message": "noteanywhere.appからダウンロードしてください"
+  },
+  "emptyReply": {
+    "message": "Macアプリから空の応答が返されました"
+  },
+  "imageEmpty": {
+    "message": "画像データが空でした。"
+  },
+  "editedJustNow": {
+    "message": "たった今編集"
+  },
+  "editedMinutes": {
+    "message": "$1分前に編集"
+  },
+  "editedAt": {
+    "message": "$1に編集"
+  },
+  "editedYesterday": {
+    "message": "昨日編集"
+  },
+  "oneNoteOnPage": {
+    "message": "このページのメモ1件"
+  },
+  "notesOnPage": {
+    "message": "このページのメモ$1件"
+  },
+  "showNotes": {
+    "message": "メモを表示"
+  },
+  "collapseNotes": {
+    "message": "メモを折りたたむ"
+  },
+  "collapse": {
+    "message": "折りたたむ"
+  },
+  "expandPanel": {
+    "message": "パネルを拡大"
+  },
+  "shrinkPanel": {
+    "message": "パネルを縮小"
+  },
+  "newNoteTitle": {
+    "message": "新規メモ"
+  },
+  "appPlace": {
+    "message": "アプリ · $1"
+  },
+  "sitePlace": {
+    "message": "サイト · $1"
+  },
+  "openPage": {
+    "message": "$1を開く: $2"
+  },
+  "delete": {
+    "message": "削除"
+  },
+  "deleteNote": {
+    "message": "メモを削除"
+  },
+  "deleteNoteFor": {
+    "message": "$1のメモを削除"
+  },
+  "deleteConfirm": {
+    "message": "削除しますか?"
+  },
+  "dragToResize": {
+    "message": "ドラッグしてサイズを変更"
+  },
+  "notes": {
+    "message": "メモ"
+  },
+  "showFormattingToolbar": {
+    "message": "フォーマットツールバーを表示"
+  },
+  "formattingToolbar": {
+    "message": "フォーマットツールバー"
+  },
+  "keyboardShortcuts": {
+    "message": "キーボードショートカット"
+  },
+  "close": {
+    "message": "閉じる"
+  },
+  "searchAllNotes": {
+    "message": "すべてのメモを検索"
+  },
+  "noNotesYet": {
+    "message": "このページのメモはまだありません"
+  },
+  "comesBack": {
+    "message": "ここに書いた内容は、次に戻ってきたときにも表示されます。"
+  },
+  "noMatchingNotes": {
+    "message": "一致するメモはありません"
+  },
+  "newNote": {
+    "message": "新規メモ"
+  }
+}

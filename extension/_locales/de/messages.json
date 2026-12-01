@@ -1,0 +1,110 @@
+{
+  "extDescription": {
+    "message": "Notizen, die dem folgen, was du gerade ansiehst: deine NoteAnywhere-Notizen auf den Websites und Seiten, zu denen sie gehören."
+  },
+  "toggleNoteAnywhere": {
+    "message": "NoteAnywhere ein-/ausblenden"
+  },
+  "installMac": {
+    "message": "Installiere NoteAnywhere für Mac und öffne die App einmal."
+  },
+  "download": {
+    "message": "Lade die App von noteanywhere.app herunter"
+  },
+  "emptyReply": {
+    "message": "Leere Antwort von der Mac-App"
+  },
+  "imageEmpty": {
+    "message": "Das Bild war leer."
+  },
+  "editedJustNow": {
+    "message": "Gerade bearbeitet"
+  },
+  "editedMinutes": {
+    "message": "Vor $1 Min. bearbeitet"
+  },
+  "editedAt": {
+    "message": "Bearbeitet am $1"
+  },
+  "editedYesterday": {
+    "message": "Gestern bearbeitet"
+  },
+  "oneNoteOnPage": {
+    "message": "1 Notiz auf dieser Seite"
+  },
+  "notesOnPage": {
+    "message": "$1 Notizen auf dieser Seite"
+  },
+  "showNotes": {
+    "message": "Notizen anzeigen"
+  },
+  "collapseNotes": {
+    "message": "Notizen einklappen"
+  },
+  "collapse": {
+    "message": "Einklappen"
+  },
+  "expandPanel": {
+    "message": "Panel vergrößern"
+  },
+  "shrinkPanel": {
+    "message": "Panel verkleinern"
+  },
+  "newNoteTitle": {
+    "message": "Neue Notiz"
+  },
+  "appPlace": {
+    "message": "App · $1"
+  },
+  "sitePlace": {
+    "message": "Website · $1"
+  },
+  "openPage": {
+    "message": "$1 öffnen: $2"
+  },
+  "delete": {
+    "message": "Löschen"
+  },
+  "deleteNote": {
+    "message": "Notiz löschen"
+  },
+  "deleteNoteFor": {
+    "message": "Notiz für $1 löschen"
+  },
+  "deleteConfirm": {
+    "message": "Löschen?"
+  },
+  "dragToResize": {
+    "message": "Ziehen, um die Größe zu ändern"
+  },
+  "notes": {
+    "message": "Notizen"
+  },
+  "showFormattingToolbar": {
+    "message": "Formatierungsleiste einblenden"
+  },
+  "formattingToolbar": {
+    "message": "Formatierungsleiste"
+  },
+  "keyboardShortcuts": {
+    "message": "Tastaturkurzbefehle"
+  },
+  "close": {
+    "message": "Schließen"
+  },
+  "searchAllNotes": {
+    "message": "Alle Notizen durchsuchen"
+  },
+  "noNotesYet": {
+    "message": "Noch keine Notizen auf dieser Seite"
+  },
+  "comesBack": {
+    "message": "Alles, was du hier schreibst, ist wieder da, wenn du zurückkommst."
+  },
+  "noMatchingNotes": {
+    "message": "Keine passenden Notizen"
+  },
+  "newNote": {
+    "message": "Neue Notiz"
+  }
+}

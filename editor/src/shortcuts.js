@@ -1,5 +1,8 @@
 // Every shortcut and Markdown trigger the editor supports. Rendered by the overlay's "?" panel and,
 // via dist/shortcuts.json, by the Mac app's Info panel. Keep in sync with the keymaps in index.js.
+// N(): keys written as words are translated where shown, like the actions.
+import { N } from "./i18n.js";
+
 export const shortcuts = [
   { group: "Text", keys: "⌘B", action: "Bold" },
   { group: "Text", keys: "⌘I", action: "Italic" },
@@ -18,17 +21,17 @@ export const shortcuts = [
   { group: "Blocks", keys: "/", action: "Block menu: headings, lists, to-do, quote, code, table, date; /break page draws a divider" },
   { group: "Blocks", keys: "⇧Enter", action: "Line break inside a block (a new line inside code blocks)" },
   { group: "Blocks", keys: "⌘⇧↑ / ⌘⇧↓", action: "Move the current line, list item or block up / down" },
-  { group: "Blocks", keys: "Drag ⋮⋮", action: "Drag the handle left of any block to move it" },
+  { group: "Blocks", keys: N("Drag ⋮⋮"), action: "Drag the handle left of any block to move it" },
   { group: "Dates", keys: "@today / @tomorrow / @fri + Space", action: "Put this line on a day (shows in the calendar)" },
-  { group: "Dates", keys: "📅 in the toolbar", action: "Pick any day from a calendar" },
-  { group: "Dates", keys: "⌘-click a date", action: "Open that day in the calendar" },
+  { group: "Dates", keys: N("📅 in the toolbar"), action: "Pick any day from a calendar" },
+  { group: "Dates", keys: N("⌘-click a date"), action: "Open that day in the calendar" },
   { group: "Tags", keys: "#tag", action: "Tag the note (nest with #area/topic)" },
-  { group: "Tags", keys: "⌘-click a #tag", action: "See every note with that tag" },
+  { group: "Tags", keys: N("⌘-click a #tag"), action: "See every note with that tag" },
   { group: "Lists", keys: "⌘⇧8", action: "Bullet list" },
   { group: "Lists", keys: "⌘⇧7", action: "Numbered list" },
   { group: "Lists", keys: "⌘⇧9", action: "Checklist" },
   { group: "Lists", keys: "Enter", action: "Next item (numbers continue)" },
-  { group: "Lists", keys: "Enter on an empty item", action: "End the list" },
+  { group: "Lists", keys: N("Enter on an empty item"), action: "End the list" },
   { group: "Lists", keys: "Tab / ⇧Tab", action: "Indent / outdent item" },
   { group: "Markdown", keys: "# ␣ … ### ␣", action: "Heading 1–3" },
   { group: "Markdown", keys: "- ␣ or * ␣", action: "Bullet list" },

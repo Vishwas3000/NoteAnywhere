@@ -27,7 +27,8 @@ struct NoteEditor: View {
         } else if let dir = Self.editorDir, FileManager.default.fileExists(atPath: dir.appendingPathComponent("mn-editor.js").path) {
             EditorWebView(dir: dir, noteID: noteID, markdown: model.textBinding(noteID),
                           options: ["toolbar": toolbar ? "selection" as Any : false, "fontSize": fontSize, "titleLine": titleLine,
-                                    "page": fit == nil, "datePattern": DateStyle.pattern, "pages": true],
+                                    "page": fit == nil, "datePattern": DateStyle.pattern, "pages": true,
+                                    "language": Bundle.main.preferredLocalizations.first ?? "en"],  // the editor speaks the app's language (D91)
                           showMainWindow: showMainWindow, openLink: openLink,
                           focusIfEmpty: focusIfEmpty,
                           passesScroll: fit.map { contentHeight <= $0.upperBound } ?? false) { contentHeight = $0 }

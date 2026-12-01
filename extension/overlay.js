@@ -2,7 +2,9 @@
 // Page context comes from content.js via extension messaging (the page can't forge it, unlike postMessage).
 const HOST = "com.memorynotes.host";
 const SITE = "https://noteanywhere.app"; // the download page, also the manifest's homepage_url
-const MISSING = "Install NoteAnywhere for Mac and open it once.";
+// The panel's text in the browser's language, from _locales (D91); the note editor follows the same language.
+const msg = (name, ...values) => chrome.i18n.getMessage(name, values.map(String));
+const MISSING = msg("installMac");
 
 let tabId, page = {};
 let notes = [], visible = false, dismissed = false, collapsed = false, forced = false, error = "";
@@ -17,6 +19,12 @@ const $ = (s) => document.querySelector(s);
 const [panel, count, body, list, empty, errBox] = [".panel", ".count", ".body", ".notes", ".empty", ".error"].map($);
 const [searchBox, resultList, noResults, footer, help] = [".search", ".results", ".no-results", "footer", ".help"].map($);
 const [favicon, hostName, pageTitle] = [".site img", ".host", ".page-title"].map($);
+document.documentElement.lang = chrome.i18n.getUILanguage();
+MNEditor.setLanguage(chrome.i18n.getUILanguage());  // the shortcut list below is built before any editor
+for (const e of document.querySelectorAll("[data-i18n]")) e.textContent = msg(e.dataset.i18n);
+for (const e of document.querySelectorAll("[data-i18n-title]")) e.title = msg(e.dataset.i18nTitle);
+for (const e of document.querySelectorAll("[data-i18n-label]")) e.setAttribute("aria-label", msg(e.dataset.i18nLabel));
+for (const e of document.querySelectorAll("[data-i18n-placeholder]")) e.placeholder = msg(e.dataset.i18nPlaceholder);
 const store = chrome.storage?.local; // needs the "storage" permission; without it the size choice just isn't remembered
 
 // Firefox doesn't give this frame (an extension page inside a web page) the tabs and native messaging APIs, and Safari
@@ -35,7 +43,7 @@ function send(msg) {
   return new Promise((resolve) => {
     chrome.runtime.sendNativeMessage(HOST, msg, (reply) => {
       if (chrome.runtime.lastError) resolve({ ok: false, error: MISSING });
-      else resolve(reply ?? { ok: false, error: "Empty reply from the Mac app" });
+      else resolve(reply ?? { ok: false, error: msg("emptyReply") });
     });
   });
 }
@@ -60,12 +68,12 @@ function plainLines(text) {
 
 function edited(ms) {
   const d = new Date(ms), mins = (Date.now() - ms) / 60e3;
-  if (mins < 1) return "Edited just now";
-  if (mins < 60) return `Edited ${Math.floor(mins)} min ago`;
-  if (d.toDateString() === new Date().toDateString()) return `Edited ${d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
-  if (d.toDateString() === new Date(Date.now() - 864e5).toDateString()) return "Edited yesterday";
+  if (mins < 1) return msg("editedJustNow");
+  if (mins < 60) return msg("editedMinutes", Math.floor(mins));
+  if (d.toDateString() === new Date().toDateString()) return msg("editedAt", d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }));
+  if (d.toDateString() === new Date(Date.now() - 864e5).toDateString()) return msg("editedYesterday");
   const year = d.getFullYear() === new Date().getFullYear() ? undefined : "numeric";
-  return `Edited ${d.toLocaleDateString([], { month: "short", day: "numeric", year })}`;
+  return msg("editedAt", d.toLocaleDateString([], { month: "short", day: "numeric", year }));
 }
 
 // A note's image (noteimage:<id>) as a blob: URL, fetched once per frame. A host reply is capped at 1 MB, so it comes in
@@ -80,7 +88,7 @@ function imageURL(src) {
         const r = await send({ op: "image", id, offset: got });
         if (!r.ok) throw new Error(r.error);
         const bytes = Uint8Array.from(atob(r.data), (c) => c.charCodeAt(0));
-        if (!bytes.length) throw new Error("The image came back empty.");
+        if (!bytes.length) throw new Error(msg("imageEmpty"));
         parts.push(bytes);
         got += bytes.length;
         ({ size, mime } = r);
@@ -201,14 +209,14 @@ let lastGroup;
 for (const { group, keys, action } of MNEditor.shortcuts) {
   if (group !== lastGroup) {
     const h = document.createElement("h3");
-    h.textContent = lastGroup = group;
+    h.textContent = MNEditor.t(lastGroup = group);
     help.append(h);
   }
   const row = document.createElement("div");
   const k = document.createElement("kbd");
-  k.textContent = keys;
+  k.textContent = MNEditor.t(keys);
   const a = document.createElement("span");
-  a.textContent = action;
+  a.textContent = MNEditor.t(action);
   row.append(k, a);
   help.append(row);
 }
@@ -217,17 +225,17 @@ for (const { group, keys, action } of MNEditor.shortcuts) {
 // so typing, searching or collapsing never resets the cursor.
 function render() {
   count.textContent = notes.length ? `${notes.length}` : "";
-  count.title = `${notes.length} note${notes.length === 1 ? "" : "s"} on this page`;
+  count.title = notes.length === 1 ? msg("oneNoteOnPage") : msg("notesOnPage", notes.length);
   body.hidden = collapsed;
   $(".collapse").setAttribute("aria-expanded", String(!collapsed));
-  $(".collapse").setAttribute("aria-label", collapsed ? "Show notes" : "Collapse notes");
-  $(".collapse").title = collapsed ? "Show notes" : "Collapse";
+  $(".collapse").setAttribute("aria-label", collapsed ? msg("showNotes") : msg("collapseNotes"));
+  $(".collapse").title = collapsed ? msg("showNotes") : msg("collapse");
   panel.classList.toggle("expanded", expanded);
   panel.style.width = size && !expanded ? `${size.w}px` : "";
   panel.style.height = sized() ? `${size.h}px` : "";
   $(".expand").setAttribute("aria-pressed", String(expanded));
-  $(".expand").setAttribute("aria-label", expanded ? "Shrink panel" : "Expand panel");
-  $(".expand").title = expanded ? "Shrink panel" : "Expand panel";
+  $(".expand").setAttribute("aria-label", expanded ? msg("shrinkPanel") : msg("expandPanel"));
+  $(".expand").title = expanded ? msg("shrinkPanel") : msg("expandPanel");
   showError();
   const searching = query !== "";
   list.hidden = searching || !help.hidden;
@@ -251,7 +259,7 @@ function renderNotes() {
 }
 
 function showPage() {
-  hostName.textContent = page.host || "Notes";
+  hostName.textContent = page.host || msg("notes");
   pageTitle.textContent = page.title || page.page || "";
   pageTitle.title = page.title || "";
   const src = page.host ? `https://${page.host}/favicon.ico` : "";
@@ -268,7 +276,7 @@ async function search() {
 }
 
 function resultRow(note) {
-  const [title = "New Note", ...rest] = plainLines(note.text);
+  const [title = msg("newNoteTitle"), ...rest] = plainLines(note.text);
   const row = document.createElement("button");
   row.className = "card";
   const head = document.createElement("div");
@@ -279,7 +287,7 @@ function resultRow(note) {
   snippet.textContent = rest.slice(0, 4).join(" ");
   const meta = document.createElement("div");
   meta.className = "meta";
-  meta.textContent = note.kind === "app" ? `App · ${note.label || note.target}` : `Site · ${note.target}`;
+  meta.textContent = note.kind === "app" ? msg("appPlace", note.label || note.target) : msg("sitePlace", note.target);
   row.append(head, snippet, meta);
   if (note.kind === "app") {
     row.setAttribute("aria-expanded", "false");
@@ -290,7 +298,7 @@ function resultRow(note) {
       report();
     };
   } else {
-    row.setAttribute("aria-label", `Open ${note.target}: ${title}`);
+    row.setAttribute("aria-label", msg("openPage", note.target, title));
     row.onclick = () => window.open(`https://${note.target}`, "_blank", "noopener");
   }
   return row;
@@ -326,13 +334,13 @@ function noteRow(note) {
   const del = document.createElement("button");
   del.className = "icon del";
   del.innerHTML = TRASH; // our own constant markup
-  del.title = "Delete";
-  del.setAttribute("aria-label", `Delete note${link ? ` for ${note.target}` : ""}`);
+  del.title = msg("delete");
+  del.setAttribute("aria-label", link ? msg("deleteNoteFor", note.target) : msg("deleteNote"));
   // confirm() is blocked in cross-origin frames, so a note with text needs a second click.
   let armed;
   del.onclick = () => {
     if (!note.text.trim() || armed) return remove(note);
-    del.textContent = "Delete?";
+    del.textContent = msg("deleteConfirm");
     del.classList.add("armed");
     armed = setTimeout(() => { armed = undefined; del.innerHTML = TRASH; del.classList.remove("armed"); }, 3000);
   };
@@ -341,7 +349,8 @@ function noteRow(note) {
   let timer;
   editors.push(MNEditor.mount(box, {
     markdown: note.text,
-    placeholder: "Write a note…",
+    placeholder: "Write a note…",  // the editor shows it in its language
+    language: chrome.i18n.getUILanguage(),
     toolbar: toolbarOn,
     datePattern,
     // Apple Notes' first-line title, unless that line is a long paragraph that would become a wall of bold text.
@@ -380,7 +389,7 @@ function showError() {
   errBox.textContent = error;
   if (error === MISSING) {
     errBox.append(" ", Object.assign(document.createElement("a"),
-      { href: SITE, target: "_blank", rel: "noopener", textContent: "Download it from noteanywhere.app" }));
+      { href: SITE, target: "_blank", rel: "noopener", textContent: msg("download") }));
   }
   errBox.hidden = !error;
 }

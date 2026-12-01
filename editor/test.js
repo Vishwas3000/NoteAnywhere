@@ -1,7 +1,8 @@
 // Runs the built bundle in happy-dom and checks Markdown round-trips and list keyboard behavior.
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { Window } from "happy-dom";
+import { editorStrings } from "./strings.js";
 
 // Only our own build is evaluated; `npm test` runs node with --disallow-code-generation-from-strings, which also
 // proves the bundle needs no eval (CSP-safe for the extension and the app's WebView).
@@ -861,6 +862,54 @@ check("find: the toolbar's magnifier opens and closes the bar; find() is there f
     const other = mount("more text");
     findKey(other.editor.view.dom, "f", { metaKey: false, ctrlKey: true });
     assert.equal(bar(other).hidden, true);
+  }
+});
+
+
+// D91: the editor in its host's language. Every locale has every string, with its placeholders.
+const LANGUAGES = ["de", "es", "fr", "ja", "ko", "pt-BR", "zh-Hans"];
+const table = (lang) => JSON.parse(readFileSync(`src/locales/${lang}.json`, "utf8"));
+check("every language has every editor string, its placeholders intact (D91)", () => {
+  const keys = editorStrings(), spec = (s) => (s.match(/%(?:\d+\$)?(?:@|lld)/g) ?? []).map((m) => m.replace(/\d+\$/, "")).sort().join();
+  assert.ok(keys.length > 100, `only ${keys.length} strings found`);
+  for (const lang of LANGUAGES) {
+    const t = table(lang), missing = keys.filter((k) => !(k in t));
+    assert.deepEqual(missing, [], `${lang} lacks ${missing.length}`);
+    for (const k of keys) assert.equal(spec(t[k]), spec(k), `${lang}: "${t[k]}" for "${k}"`);
+  }
+});
+check("in German the toolbar, find button, menus and date chips are German; English otherwise (D91)", () => {
+  const de = table("de");
+  const ed = mount("Termin @2026-10-30", { language: "de-DE", datePattern: "EEEE, d. MMMM" });
+  const root = ed.editor.options.element.closest(".mn-editor");
+  assert.equal(root.querySelector(".mn-toolbar button").title, de["Bold"]);
+  assert.notEqual(de["Bold"], "Bold");
+  assert.equal(root.querySelector(".mn-find-toggle").getAttribute("aria-label"), de["Find in note"]);
+  assert.equal(root.querySelector(".mn-date").textContent, "Freitag, 30. Oktober");  // Intl, as DateFormatter writes it
+  assert.equal(MNEditor.blockActions(ed.editor, 0).find((a) => a?.words?.includes("duplicate")).label, de["Duplicate"]);
+  assert.equal(MNEditor.t("%lld of %lld", 3, 10), de["%lld of %lld"].replace(/%(?:\d\$)?lld/, "3").replace(/%(?:\d\$)?lld/, "10"));
+  const en = mount("x", { language: "en-US" }).editor.options.element.closest(".mn-editor");
+  assert.equal(en.querySelector(".mn-toolbar button").title, "Bold");
+  assert.equal(MNEditor.formatDay("2026-10-30", "EEE, d MMM yyyy"), "Fri, 30 Oct 2026");
+});
+check("Portuguese from Portugal and Chinese in Simplified script find their tables; Traditional stays English (D91)", () => {
+  for (const [tag, lang] of [["pt-PT", "pt-BR"], ["zh-CN", "zh-Hans"], ["zh-Hans-SG", "zh-Hans"]]) {
+    const root = mount("x", { language: tag }).editor.options.element.closest(".mn-editor");
+    assert.equal(root.querySelector(".mn-toolbar button").title, table(lang)["Bold"], tag);
+  }
+  const tw = mount("x", { language: "zh-TW" }).editor.options.element.closest(".mn-editor");
+  assert.equal(tw.querySelector(".mn-toolbar button").title, "Bold");
+  mount("x", { language: "en-US" });  // back to English for anything after
+});
+check("the browser extension's _locales: every language has every message, with its $1 values (D91)", () => {
+  const dir = "../extension/_locales", read = (l) => JSON.parse(readFileSync(`${dir}/${l}/messages.json`, "utf8"));
+  const en = read("en"), subs = (m) => (m.match(/\$\d/g) ?? []).sort().join();
+  const folders = readdirSync(dir).filter((d) => d !== "en").sort();
+  assert.deepEqual(folders, ["de", "es", "fr", "ja", "ko", "pt_BR", "zh_CN"]);
+  for (const folder of folders) {
+    const m = read(folder);
+    assert.deepEqual(Object.keys(m).sort(), Object.keys(en).sort(), folder);
+    for (const name of Object.keys(en)) assert.equal(subs(m[name].message), subs(en[name].message), `${folder} ${name}`);
   }
 });
 

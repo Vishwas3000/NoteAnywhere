@@ -1,0 +1,146 @@
+{
+  "extDescription": {
+    "message": "Notes that follow what you are looking at: your NoteAnywhere notes, on the sites and pages they belong to.",
+    "description": "The extension's description in the browser's extension list"
+  },
+  "toggleNoteAnywhere": {
+    "message": "Toggle NoteAnywhere",
+    "description": "Tooltip of the toolbar button that shows or hides the notes panel"
+  },
+  "installMac": {
+    "message": "Install NoteAnywhere for Mac and open it once.",
+    "description": "Shown when the Mac app isn't installed"
+  },
+  "download": {
+    "message": "Download it from noteanywhere.app",
+    "description": "Link after the message above"
+  },
+  "emptyReply": {
+    "message": "Empty reply from the Mac app",
+    "description": "Error"
+  },
+  "imageEmpty": {
+    "message": "The image came back empty.",
+    "description": "Error"
+  },
+  "editedJustNow": {
+    "message": "Edited just now",
+    "description": "When a note was last edited"
+  },
+  "editedMinutes": {
+    "message": "Edited $1 min ago",
+    "description": "When a note was last edited; the value is a number of minutes"
+  },
+  "editedAt": {
+    "message": "Edited $1",
+    "description": "When a note was last edited; the value is a time or a date"
+  },
+  "editedYesterday": {
+    "message": "Edited yesterday",
+    "description": "When a note was last edited"
+  },
+  "oneNoteOnPage": {
+    "message": "1 note on this page",
+    "description": "Tooltip of the note count"
+  },
+  "notesOnPage": {
+    "message": "$1 notes on this page",
+    "description": "Tooltip of the note count; the value is a number"
+  },
+  "showNotes": {
+    "message": "Show notes",
+    "description": "Button that expands the collapsed notes"
+  },
+  "collapseNotes": {
+    "message": "Collapse notes",
+    "description": "Button that collapses the notes"
+  },
+  "collapse": {
+    "message": "Collapse",
+    "description": "Tooltip of the collapse button"
+  },
+  "expandPanel": {
+    "message": "Expand panel",
+    "description": "Button that makes the panel larger"
+  },
+  "shrinkPanel": {
+    "message": "Shrink panel",
+    "description": "Button that makes the panel smaller again"
+  },
+  "newNoteTitle": {
+    "message": "New Note",
+    "description": "Title of a note without text"
+  },
+  "appPlace": {
+    "message": "App · $1",
+    "description": "Where a note belongs; the value is an app's name"
+  },
+  "sitePlace": {
+    "message": "Site · $1",
+    "description": "Where a note belongs; the value is a web address"
+  },
+  "openPage": {
+    "message": "Open $1: $2",
+    "description": "Screen-reader label: open a web page (first value) with a note titled (second value)"
+  },
+  "delete": {
+    "message": "Delete",
+    "description": "Tooltip of a note's delete button"
+  },
+  "deleteNote": {
+    "message": "Delete note",
+    "description": "Screen-reader label of a note's delete button"
+  },
+  "deleteNoteFor": {
+    "message": "Delete note for $1",
+    "description": "Screen-reader label of a note's delete button; the value is a web address"
+  },
+  "deleteConfirm": {
+    "message": "Delete?",
+    "description": "The delete button asking for a second click"
+  },
+  "dragToResize": {
+    "message": "Drag to resize",
+    "description": "Tooltip of the panel's resize corner"
+  },
+  "notes": {
+    "message": "Notes",
+    "description": "Panel title before the page's name is known"
+  },
+  "showFormattingToolbar": {
+    "message": "Show formatting toolbar",
+    "description": "Screen-reader label of the Aa button"
+  },
+  "formattingToolbar": {
+    "message": "Formatting toolbar",
+    "description": "Tooltip of the Aa button"
+  },
+  "keyboardShortcuts": {
+    "message": "Keyboard shortcuts",
+    "description": "The ? button"
+  },
+  "close": {
+    "message": "Close",
+    "description": "Button that closes the panel"
+  },
+  "searchAllNotes": {
+    "message": "Search all notes",
+    "description": "Placeholder of the search field"
+  },
+  "noNotesYet": {
+    "message": "No notes on this page yet",
+    "description": "Empty panel, title"
+  },
+  "comesBack": {
+    "message": "Anything you write here comes back when you return.",
+    "description": "Empty panel, explanation"
+  },
+  "noMatchingNotes": {
+    "message": "No matching notes",
+    "description": "Search found nothing"
+  },
+  "newNote": {
+    "message": "New note",
+    "description": "Button that adds a note"
+  }
+}
